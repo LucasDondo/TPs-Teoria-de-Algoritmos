@@ -45,24 +45,41 @@ def testear_archivos(archivos):
                 linea_esperada = salida_esperada_lines[i] if i < len(salida_esperada_lines) else ""
                 linea_obtenida = salida_lines[i] if i < len(salida_lines) else ""
                 if linea_esperada != linea_obtenida:
-                    print(f"\033[91m{linea_esperada:<30}\033[0m \033[92m{linea_obtenida:<30}\033[0m")  # Red for expected, green for obtained
+                    print(f"\033[92m{linea_esperada:<30}\033[0m \033[91m{linea_obtenida:<30}\033[0m")  # Red for expected, green for obtained
                 else:
                     print(f"{linea_esperada:<30} {linea_obtenida:<30}")
+
+# ====================================== Función principal ====================================== #
+from heapq import heappush, heappop
+
+def encontrar_sospechoso(I, S):
+    # Ordenamos intervalos por límite inferior (t_i - e_i)
+    I.sort(key=lambda x: x[0] - x[1]) # O(n log n)
     
-
-
-def encontrar_sospechoso(timestamps, sospechosos):
-    timestamps_ordenados = sorted(timestamps, key=lambda x:x[0] - x[1])
-    salida = ""
-    i = 0
-    for sospechoso in sospechosos:
-        if sospechoso <= timestamps_ordenados[i][0] + timestamps_ordenados[i][1]:
-            salida += f"{sospechoso} --> {timestamps_ordenados[i][0]} ± {timestamps_ordenados[i][1]}\n"
-            i +=1
-            continue
-        else:
+    heap = [] # [(t + e, t, e), ...] (heap minimal por límite superior)
+    asignaciones = ""
+    i = 0  # Índice para intervalos
+    
+    for s in S: # O(n)
+        # Añadimos al heap todos los intervalos que pueden cubrir s
+        while i < len(I) and (I[i][0] - I[i][1]) <= s: # O(1) amortizado (i < n)
+            t, e = I[i]
+            # Guardamos en el heap por límite superior (t + e)
+            heappush(heap, (t + e, t, e)) # O(log n)
+            i += 1
+        
+        #  Descartamos intervalos que no pueden cubrir s
+        while heap and heap[0][0] < s: # O(1) amortizado
+            heappop(heap) # O(log n)
+        
+        if not heap:
             return False, ""
-   
-    return True, salida
+        
+        # Asignamos el intervalo con menor límite superior
+        # Por cada paso, se toma el intervalo más corto que cubre a s
+        _, t, e = heappop(heap)
+        asignaciones += f"{s} --> {t} ± {e}\n"
+    
+    return True, asignaciones
 
-testear_archivos(["./tests/in/10-es.txt"])
+testear_archivos(["./tests/in/1000-es.txt"])
