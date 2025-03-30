@@ -62,10 +62,14 @@ def encontrar_sospechoso(I, S):
     
     for s in S: # O(n)
         # Añadimos al heap todos los intervalos que pueden cubrir s
-        while i < len(I) and (I[i][0] - I[i][1]) <= s: # O(1) amortizado (i < n)
+        while i < len(I): # O(1) amortizado (i < n)
             t, e = I[i]
-            # Guardamos en el heap por límite superior (t + e)
-            heappush(heap, (t + e, t, e)) # O(log n)
+            lim_inf = t - e
+            lim_sup = t + e
+            if lim_inf > s:
+                break
+            # Guardamos intervalos que pueden cubrir s
+            heappush(heap, (lim_sup, t, e)) # O(log n)
             i += 1
         
         #  Descartamos intervalos que no pueden cubrir s
@@ -76,10 +80,10 @@ def encontrar_sospechoso(I, S):
             return False, ""
         
         # Asignamos el intervalo con menor límite superior
-        # Por cada paso, se toma el intervalo más corto que cubre a s
+        # Por cada paso, se toma el intervalo que mejor ajusta a s (el más corto)
         _, t, e = heappop(heap)
         asignaciones += f"{s} --> {t} ± {e}\n"
     
     return True, asignaciones
 
-testear_archivos(["./tests/in/1000-es.txt"])
+testear_archivos(["./tests/in/5000-es.txt"])
