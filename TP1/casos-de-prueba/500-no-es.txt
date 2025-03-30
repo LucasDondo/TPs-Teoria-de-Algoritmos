@@ -1,5 +1,3 @@
-# Primero viene la cantidad (n) de timestamps para ambos, luego n líneas que son un timestamp aproximado cada uno separado por una coma (',') del error, y luego n lineas de las transacciones del sospechoso
-500
 186,18
 969,53
 379,26
