@@ -12,8 +12,8 @@ def encontrar_sospechoso(I, S):
         - `I` y `S` tienen igual cantidad de elementos.
         - `S` está ordenado de menor a mayor.
 
-    **Postcondiciones:**
-        Tuple[bool, str]:
+    **Retorno:**
+        - Tuple[bool, str]:
             - bool: `True` si se pudo asignar cada timpestrap a un intervalo, `False` en caso contrario.
             - str: Asignaciones de timpestraps a intervalos en formato `s --> t ± e\\n`
     """
