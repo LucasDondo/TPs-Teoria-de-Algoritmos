@@ -3,26 +3,18 @@ import numpy as np
 import scipy as sp
 
 from util import time_algorithm
-from tp1 import leer_archivo, encontrar_sospechoso
+from tp1 import encontrar_sospechoso
+from parseo import leer_archivo
 
 # Leer el conjunto de datos
-t, s = leer_archivo("./tests/in/5000-es.txt")
+I, S = leer_archivo("./tests/in/5000-es.txt")
 
 min_n = 10
-max_n = len(t)
+max_n = len(I)
 x = np.linspace(10, max_n, min(100, max_n), dtype=int)
 
-# Definir función para medir tiempos promedio
-def time_algorithm_avg(algorithm, sizes, get_args, repetitions=10):
-    total_times = {i: 0 for i in sizes}
-    for _ in range(repetitions):
-        times = time_algorithm(algorithm, sizes, get_args)
-        for i in sizes:
-            total_times[i] += times[i]
-    return {s: t / repetitions for s, t in total_times.items()}
-
 # Medir tiempos de ejecución
-y = time_algorithm_avg(encontrar_sospechoso, x, lambda n: (t[:n], s[:n]))
+y = time_algorithm(encontrar_sospechoso, x, lambda n: (I[:n], S[:n]))
 y = np.array([y[n] for n in x])
 
 # Graficar resultados
