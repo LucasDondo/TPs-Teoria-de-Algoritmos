@@ -49,37 +49,46 @@ def testear_archivos(archivos):
                 else:
                     print(f"{linea_esperada:<30} {linea_obtenida:<30}")
 
-def encontrar_sospechoso(transacciones_sospechosas, transacciones_del_sospechoso):
-    transacciones_sospechosas = sorted(transacciones_sospechosas, key=lambda x: x[1])
-    asignaciones = set()
+""" Alternativas
+def encontrar_sospechoso(I, S):
+    I_sorted = sorted(I, key=lambda x: x[0] - x[1])
 
-    salida = dict()
-    for transaccion_del_sospechoso in transacciones_del_sospechoso:
-        salida[transaccion_del_sospechoso] = ""
-
-    for transaccion_sospechosa in transacciones_sospechosas:
-        transaccion_sospechosa_inicio = (
-            transaccion_sospechosa[0] - transaccion_sospechosa[1]
-        )
-        transaccion_sospechosa_fin = (
-            transaccion_sospechosa[0] + transaccion_sospechosa[1]
-        )
-
-        hay_relacion = False
-        for transaccion_del_sospechoso in transacciones_del_sospechoso:
-            if (
-                transaccion_sospechosa_inicio <= transaccion_del_sospechoso
-                and transaccion_del_sospechoso <= transaccion_sospechosa_fin
-                and transaccion_del_sospechoso not in asignaciones
-            ):
-                salida[transaccion_del_sospechoso] = f"{transaccion_del_sospechoso} --> {transaccion_sospechosa[0]} ± {transaccion_sospechosa[1]}\n"
-                hay_relacion = True
-                asignaciones.add(transaccion_del_sospechoso)
+    asignaciones = []
+    for s in S:
+        min_timestramp = (0, float('inf'))
+        i = 0
+        while i < len(I_sorted):
+            t, e = I_sorted[i]
+            lim_inf, lim_sup = t - e, t + e
+            if lim_inf > s:
                 break
+            if lim_sup < min_timestramp[1]:
+                min_timestramp = (t, e)
+            i += 1
+        if min_timestramp[1] == float('inf'):
+            return False, ""
+        t, e = min_timestramp
+        asignaciones.append(f"{s} --> {t} ± {e}")
+        I_sorted.remove(min_timestramp)
+        
+    return True, "\n".join(asignaciones)
 
-        if not hay_relacion:
-            return False, "".join(salida.values())
-    
-    return True, "".join(salida.values())
 
-testear_archivos(["./tests/in/50-es.txt"])
+def encontrar_sospechoso(timeframes, timestamps):
+    timeframes = sorted(timeframes, key=lambda x: x[0] - x[1])
+
+    i = 0
+    asignaciones = []
+    for timestamp in timestamps:
+        while i < len(timeframes):
+            t, e = timeframes[i]
+            if timestamp < t - e:
+                return False, ""
+            asignaciones.append(f"{timestamp} --> {t} ± {e}")
+            i += 1
+            break
+
+    return True, "\n".join(asignaciones)
+"""
+
+testear_archivos(["./tests/in/5000-es.txt"])

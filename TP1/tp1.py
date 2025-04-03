@@ -34,7 +34,7 @@ def encontrar_sospechoso(I, S):
             heappush(heap, (lim_sup, t, e)) # O(log n)
             i += 1
 
-        # Si no hay intervalos que cubran s, retorna False
+        # Si no hay intervalos que cubran s, devuelve False
         if not heap: return False, ""
         
         # Asigna el intervalo con menor límite superior
@@ -42,28 +42,3 @@ def encontrar_sospechoso(I, S):
         asignaciones += f"{s} --> {t} ± {e}\n"
     
     return True, asignaciones
-
-"""
-def encontrar_sospechoso(I, S):
-    I_sorted = sorted(I, key=lambda x: x[0] - x[1])
-
-    asignaciones = []
-    for s in S:
-        min_timestramp = (0, float('inf'))
-        i = 0
-        while i < len(I_sorted):
-            t, e = I_sorted[i]
-            lim_inf, lim_sup = t - e, t + e
-            if lim_inf > s:
-                break
-            if lim_sup < min_timestramp[1]:
-                min_timestramp = (t, e)
-            i += 1
-        if min_timestramp[1] == float('inf'):
-            return False, ""
-        t, e = min_timestramp
-        asignaciones.append(f"{s} --> {t} ± {e}")
-        I_sorted.remove(min_timestramp)
-        
-    return True, "\n".join(asignaciones)
-"""
