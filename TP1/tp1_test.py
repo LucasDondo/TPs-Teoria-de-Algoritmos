@@ -1,13 +1,11 @@
 import unittest, os
-from parseo import leer_archivo
 from get_timestamps import get_timestamps
-
 from tp1 import encontrar_sospechoso
 
 
 def testear_archivos(archivos):
     for archivo in archivos:
-        timestraps, sospechosos = leer_archivo(archivo)
+        timestraps, sospechosos = get_timestamps(archivo)
         salida = encontrar_sospechoso(timestraps, sospechosos)[1]
         with open(archivo.replace("in", "out"), "r") as file:
             salida_esperada = file.read()
@@ -41,7 +39,7 @@ class TestEncontrarSospechoso(unittest.TestCase):
 def gen_test(filename, expected_result):
     def test(self):
         timestamps_with_errors, timestamps = get_timestamps(filename)
-        actual_result = encontrar_sospechoso(timestamps_with_errors, timestamps)[0]
+        actual_result = encontrar_sospechoso(timestamps_with_errors, timestamps)
         self.assertEqual(actual_result, expected_result)
 
     return test
