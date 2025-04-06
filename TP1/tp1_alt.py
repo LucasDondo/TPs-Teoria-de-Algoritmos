@@ -16,5 +16,6 @@ def encontrar_sospechoso(timestamps_with_errors, timestamps):
             i += 1
             break
 
-    print(asignaciones)
+    for timestamp, timeframe in asignaciones.items():
+        print(f"{timestamp} --> [{timeframe[START]}, {timeframe[END]}]")
     return True
