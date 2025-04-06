@@ -5,9 +5,10 @@ import scipy as sp
 from util import time_algorithm
 from tp1 import encontrar_sospechoso
 from parseo import leer_archivo
+from get_timestamps import get_timestamps
 
 # Leer el conjunto de datos
-I, S = leer_archivo("./sets/in/5000-es.txt")
+I, S = get_timestamps("sets/in/5000-es.txt")
 
 min_n = 10
 max_n = len(I)
