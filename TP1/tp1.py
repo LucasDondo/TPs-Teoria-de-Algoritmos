@@ -40,8 +40,8 @@ def encontrar_sospechoso(I, S):
             i += 1
 
         # Si no hay ningún candidato posible...
-        if not candidatos:
-            print("No es el sospechoso correcto")
+        if not candidatos or candidatos[0][0] < s:
+            print("No es el sospechoso.")
             return False
 
         # Asigna a `s` el candidato con menor límite superior:
