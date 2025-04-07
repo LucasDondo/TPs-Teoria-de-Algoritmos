@@ -48,6 +48,6 @@ def encontrar_sospechoso(I, S):
         _, t, e = heappop(candidatos)  # O(log n)
         asignaciones[s] = t, e
 
-    for s, te in asignaciones.items():
-        print(f"{s} --> {te[T]} ± {te[E]}")
+    for s, (t, e) in asignaciones.items():
+        print(f"{s} --> {t} ± {e}")
     return True
