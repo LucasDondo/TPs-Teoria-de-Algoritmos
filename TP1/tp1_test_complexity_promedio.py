@@ -5,7 +5,7 @@ import os
 
 from util import time_algorithm
 from tp1 import encontrar_sospechoso, get_timestamps
-from generador_random_sets import generar_y_guardar_datos_solapamiento
+from generador_random_sets import gen_custom_sets
 
 # Parámetros
 repeticiones = 200
@@ -15,19 +15,9 @@ nombre_base = "temp_sospechoso"
 # Generar archivos de datos
 for i in range(repeticiones):
     if i % 2 == 0:
-        generar_y_guardar_datos_solapamiento(
-            n=n_total,
-            es_sospechoso=True,
-            nombre_archivo=f"{nombre_base}_{i}",
-            alto_solapamiento=False,
-        )
+        I, S = gen_custom_sets(n=n_total, es_sospechoso=True, alto_solapamiento=False)
     else:
-        generar_y_guardar_datos_solapamiento(
-            n=n_total,
-            es_sospechoso=True,
-            nombre_archivo=f"{nombre_base}_{i}",
-            alto_solapamiento=True,
-        )
+        I, S = gen_custom_sets(n=n_total, es_sospechoso=True, alto_solapamiento=True)
 
 # Definir el rango de tamaños de entrada
 min_n = 10
@@ -39,8 +29,6 @@ y = []
 for n in x:
     tiempos_n = []
     for i in range(repeticiones):
-        archivo = f"Datos/{nombre_base}_{i}.txt"
-        I, S = get_timestamps(archivo)
         t = time_algorithm(encontrar_sospechoso, [n], lambda n: (I[:n], S[:n]))[n]
         tiempos_n.append(t)
     y.append(np.mean(tiempos_n))

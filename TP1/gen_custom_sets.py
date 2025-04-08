@@ -1,21 +1,17 @@
-import os
 import random
 
 
-def generar_y_guardar_datos_solapamiento(
-    n, es_sospechoso, nombre_archivo, alto_solapamiento=False
-):
+def gen_custom_sets(n, es_sospechoso, alto_solapamiento=False):
     """
-    Genera intervalos y timestamps, y los guarda en un archivo de texto.
+    Genera intervalos y timestamps.
 
     Args:
         n (int): Cantidad de intervalos y timestamps.
         es_sospechoso (bool): Si True, todos los timestamps estarán dentro de algún intervalo.
-        nombre_archivo (str): Nombre del archivo de salida (sin extensión).
         alto_solapamiento (bool): Si True, los intervalos estarán mayormente solapados.
     """
     intervalos = []
-    sospechosos = []
+    timestamps = []
 
     if n < 100:
         rango_t = (200, 1000)
@@ -60,28 +56,8 @@ def generar_y_guardar_datos_solapamiento(
                 s = t + e + random.randint(1, extra)
             else:
                 s = t - e - random.randint(1, extra)
-        sospechosos.append(s)
+        timestamps.append(s)
 
-    sospechosos.sort()
+    timestamps.sort()
 
-    # Crear carpeta si no existe
-    ruta = "Datos"
-    if not os.path.exists(ruta):
-        os.makedirs(ruta)
-
-    path_completo = os.path.join(ruta, f"{nombre_archivo}.txt")
-    with open(path_completo, "w") as f:
-        for t, e in intervalos:
-            f.write(f"{t},{e}\n")
-        for s in sospechosos:
-            f.write(f"{s}\n")
-
-    print(f"Archivo guardado en: {path_completo}")
-
-
-generar_y_guardar_datos_solapamiento(
-    5000,
-    es_sospechoso=True,
-    alto_solapamiento=True,
-    nombre_archivo="ej_sospechoso_solapado",
-)
+    return intervalos, timestamps
