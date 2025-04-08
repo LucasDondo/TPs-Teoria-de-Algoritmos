@@ -1,7 +1,7 @@
 import sys
 from heapq import heappush, heappop
 
-T, E = 0, 1
+T, E, LIM_SUP = 0, 1, 0
 
 
 def get_timestamps(file_path):
@@ -56,8 +56,8 @@ def encontrar_sospechoso(I, S):
             heappush(candidatos, (lim_sup, t, e))  # O(log n)
             i += 1
 
-        # Si no hay ningún candidato posible...
-        if not candidatos or candidatos[0][0] < s:
+        # Si no hay ningún candidato posible o el mejor candidato no es compatible...
+        if not candidatos or candidatos[0][LIM_SUP] < s:
             print("No es el sospechoso.")
             return False
 
