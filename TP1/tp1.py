@@ -5,7 +5,7 @@ T, E, LIM_SUP = 0, 1, 0
 
 
 def get_timestamps(file_path):
-    timestamps_with_errors = []
+    timeframes = []
     timestamps = []
 
     with open(file_path, "r") as file:
@@ -13,63 +13,56 @@ def get_timestamps(file_path):
             line = line.strip()
             if "," in line:
                 x, y = line.split(",")
-                timestamps_with_errors.append((int(x), int(y)))
+                timeframes.append((int(x), int(y)))
             else:
                 timestamps.append(int(line))
 
-    return timestamps_with_errors, timestamps
+    return timeframes, timestamps
 
 
-def encontrar_sospechoso(I, S):
+def es_la_rata(timeframes, timestamps):
     """
-    Asigna cada timpestamp del sospechoso de `S` al intervalo que mejor se ajusta de `I`.
+    Siendo...
+    - `timeframes` una lista de intervalos temporales en los que se hizo una transacción sospechosa, dados por `(t, e)`, donde `t` es el timestamp y `e` el margen de error.
+    - `timestamps` una lista de los los timestamps `t` en que el sospechoso hizo una transacción.
 
-    **Args:**
-        - `I` (List[Tuple[int, int]]): lista de intervalos `(timestamp, error)`
-        - `S` (List[int]): lista de timpestraps del sospechoso
-
-    **Precondiciones:**
-        - `I` y `S` tienen igual cantidad de elementos.
-        - `S` está ordenado de menor a mayor.
-
-    **Retorno:**
-        - bool: `True` si se pudo asignar cada timpestamp a un intervalo, `False` en caso contrario.
+    Retorna `True` si el sospechoso es en efecto la rata, `False` en caso contrario.
+    - Es la rata si cada timestamp se puede relacionar con una transacción sospechosa de `timeframes` (usando un timeframe distinto por cada timestamp).
+    - No es la rata si no ocurre lo anterior.
     """
-    # Ordena intervalos por límite inferior:
-    I = sorted(I, key=lambda x: x[T] - x[E])  # O(n log n)
+    # Ordena `timeframes` por límite inferior:
+    timeframes = sorted(timeframes, key=lambda x: x[T] - x[E])  # O(n log n)
 
     asignaciones = {}
-    # Heap minimal de intervalos por límite superior [(t + e, t, e), ...]:
-    candidatos = []
-    # Índice para recorrer I:
-    i = 0
+    candidatos = []  # Heap minimal de timeframes por límite superior.
+    i = 0  # Índice para recorrer `timeframes`.
 
-    for s in S:  # O(n)
-        # Añade al heap todos los intervalos que podrían ser asignados a `s`:
-        while i < len(I):
-            t, e = I[i]
-            lim_inf, lim_sup = t - e, t + e
+    for timestamp in timestamps:  # O(n)
+        # Añade al heap todos los timeframes que podrían ser asignados a `timestamp`:
+        while i < len(timeframes):
+            timeframe = timeframes[i]
+            lim_inf, lim_sup = timeframe[T] - timeframe[E], timeframe[T] + timeframe[E]
 
-            if lim_inf > s:
+            if lim_inf > timestamp:
                 break
 
-            heappush(candidatos, (lim_sup, t, e))  # O(log n)
+            heappush(candidatos, (lim_sup, timeframe))  # O(log n)
             i += 1
 
-        # Si no hay ningún candidato posible o el mejor candidato no es compatible...
-        if not candidatos or candidatos[0][LIM_SUP] < s:
-            print("No es el sospechoso.")
+        # Si no hay ningún candidato posible o el candidato no es compatible...
+        if not candidatos or candidatos[0][LIM_SUP] < timestamp:
+            print("No es el sospechoso")
             return False
 
-        # Asigna a `s` el candidato con menor límite superior:
-        _, t, e = heappop(candidatos)  # O(log n)
-        asignaciones[s] = t, e
+        # Asigna a `timestamp` el candidato con menor límite superior:
+        _, timeframe = heappop(candidatos)  # O(log n)
+        asignaciones[timestamp] = timeframe
 
-    for s, (t, e) in asignaciones.items():
-        print(f"{s} --> {t} ± {e}")
+    for timestamp, timeframe in asignaciones.items():
+        print(f"{timestamp} --> {timeframe[T]} ± {timeframe[E]}")
     return True
 
 
 if __name__ == "__main__":
     timestamps_with_errors, timestamps = get_timestamps(sys.argv[1])
-    encontrar_sospechoso(timestamps_with_errors, timestamps)
+    es_la_rata(timestamps_with_errors, timestamps)

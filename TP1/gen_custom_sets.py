@@ -1,16 +1,16 @@
 import random
 
 
-def gen_custom_sets(n, es_sospechoso, alto_solapamiento=False):
+def gen_custom_sets(n, es_la_rata, alto_solapamiento=False):
     """
     Genera intervalos y timestamps.
 
     Args:
         n (int): Cantidad de intervalos y timestamps.
-        es_sospechoso (bool): Si True, todos los timestamps estarán dentro de algún intervalo.
+        es_la_rata (bool): Si True, todos los timestamps estarán dentro de algún intervalo.
         alto_solapamiento (bool): Si True, los intervalos estarán mayormente solapados.
     """
-    intervalos = []
+    timeframes = []
     timestamps = []
 
     if n < 100:
@@ -46,9 +46,9 @@ def gen_custom_sets(n, es_sospechoso, alto_solapamiento=False):
         base = t
         prev_e = e
 
-        intervalos.append((t, e))
+        timeframes.append((t, e))
 
-        if es_sospechoso:
+        if es_la_rata:
             s = random.randint(t - e, t + e)
         else:
             fuera = random.choice([True, False])
@@ -60,4 +60,4 @@ def gen_custom_sets(n, es_sospechoso, alto_solapamiento=False):
 
     timestamps.sort()
 
-    return intervalos, timestamps
+    return timeframes, timestamps

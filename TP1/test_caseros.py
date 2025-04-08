@@ -1,4 +1,3 @@
-import os
 from heapq import heappush, heappop
 
 DIR = "./Datos"
@@ -8,16 +7,16 @@ def leer_archivo(archivo):
     with open(archivo, "r") as file:
         lines = [line.strip() for line in file if line.strip()]
 
-    intervalos = []
+    timeframes = []
     sospechosos = []
     for line in lines:
         if "," in line:
             t, e = map(int, line.split(","))
-            intervalos.append((t, e))
+            timeframes.append((t, e))
         else:
             sospechosos.append(int(line))
 
-    return intervalos, sospechosos
+    return timeframes, sospechosos
 
 
 def encontrar_sospechoso(I, S):

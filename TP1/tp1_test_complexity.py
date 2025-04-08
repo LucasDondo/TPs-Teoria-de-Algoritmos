@@ -3,17 +3,17 @@ import numpy as np
 import scipy as sp
 
 from util import time_algorithm
-from tp1 import encontrar_sospechoso, get_timestamps
+from tp1 import es_la_rata, get_timestamps
 
 # Leer el conjunto de datos
-I, S = get_timestamps("sets/in/5000-es.txt")
+timeframes, timestamps = get_timestamps("sets/in/5000-es.txt")
 
 min_n = 10
-max_n = len(I)
+max_n = len(timeframes)
 x = np.linspace(10, max_n, min(100, max_n), dtype=int)
 
 # Medir tiempos de ejecución
-y = time_algorithm(encontrar_sospechoso, x, lambda n: (I[:n], S[:n]))
+y = time_algorithm(es_la_rata, x, lambda n: (timeframes[:n], timestamps[:n]))
 y = np.array([y[n] for n in x])
 
 # Graficar resultados

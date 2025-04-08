@@ -3,7 +3,7 @@ import numpy as np
 import scipy as sp
 
 from util import time_algorithm
-from tp1 import encontrar_sospechoso
+from tp1 import es_la_rata
 from gen_custom_sets import gen_custom_sets
 
 # Parámetros
@@ -14,9 +14,9 @@ nombre_base = "temp_sospechoso"
 # Generar archivos de datos
 for i in range(repeticiones):
     if i % 2 == 0:
-        I, S = gen_custom_sets(n=n_total, es_sospechoso=True, alto_solapamiento=False)
+        timeframes, timestamps = gen_custom_sets(n_total, True, False)
     else:
-        I, S = gen_custom_sets(n=n_total, es_sospechoso=True, alto_solapamiento=True)
+        timeframes, timestamps = gen_custom_sets(n_total, True, True)
 
 # Definir el rango de tamaños de entrada
 min_n = 10
@@ -28,7 +28,9 @@ y = []
 for n in x:
     tiempos_n = []
     for i in range(repeticiones):
-        t = time_algorithm(encontrar_sospechoso, [n], lambda n: (I[:n], S[:n]))[n]
+        t = time_algorithm(es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n]))[
+            n
+        ]
         tiempos_n.append(t)
     y.append(np.mean(tiempos_n))
 
