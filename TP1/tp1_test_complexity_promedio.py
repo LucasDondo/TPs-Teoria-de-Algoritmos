@@ -1,7 +1,6 @@
 from matplotlib import pyplot as plt
 import numpy as np
 import scipy as sp
-import os
 
 from util import time_algorithm
 from tp1 import encontrar_sospechoso
