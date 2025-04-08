@@ -4,8 +4,8 @@ import scipy as sp
 import os
 
 from util import time_algorithm
-from tp1 import encontrar_sospechoso, get_timestamps
-from generador_random_sets import gen_custom_sets
+from tp1 import encontrar_sospechoso
+from gen_custom_sets import gen_custom_sets
 
 # Parámetros
 repeticiones = 200
