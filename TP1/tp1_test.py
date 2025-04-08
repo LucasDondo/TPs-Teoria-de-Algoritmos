@@ -1,6 +1,5 @@
 import unittest, os
-from get_timestamps import get_timestamps
-from tp1 import encontrar_sospechoso
+from tp1 import encontrar_sospechoso, get_timestamps
 
 
 class TestEncontrarSospechoso(unittest.TestCase):
