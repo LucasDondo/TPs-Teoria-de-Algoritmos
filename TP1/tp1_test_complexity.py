@@ -3,9 +3,7 @@ import numpy as np
 import scipy as sp
 
 from util import time_algorithm
-from tp1 import encontrar_sospechoso
-from parseo import leer_archivo
-from get_timestamps import get_timestamps
+from tp1 import encontrar_sospechoso, get_timestamps
 
 # Leer el conjunto de datos
 I, S = get_timestamps("sets/in/5000-es.txt")

@@ -1,6 +1,23 @@
+import sys
 from heapq import heappush, heappop
 
 T, E = 0, 1
+
+
+def get_timestamps(file_path):
+    timestamps_with_errors = []
+    timestamps = []
+
+    with open(file_path, "r") as file:
+        for line in file:
+            line = line.strip()
+            if "," in line:
+                x, y = line.split(",")
+                timestamps_with_errors.append((int(x), int(y)))
+            else:
+                timestamps.append(int(line))
+
+    return timestamps_with_errors, timestamps
 
 
 def encontrar_sospechoso(I, S):
@@ -51,3 +68,8 @@ def encontrar_sospechoso(I, S):
     for s, (t, e) in asignaciones.items():
         print(f"{s} --> {t} ± {e}")
     return True
+
+
+if __name__ == "__main__":
+    timestamps_with_errors, timestamps = get_timestamps(sys.argv[1])
+    encontrar_sospechoso(timestamps_with_errors, timestamps)
