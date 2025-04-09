@@ -51,5 +51,8 @@ def es_la_rata(timeframes, timestamps, out=True):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Comando para ejecutar: python tp1.py <archivo>")
+        sys.exit(1)
     timeframes, timestamps = get_datasets(sys.argv[1])
     es_la_rata(timeframes, timestamps)
