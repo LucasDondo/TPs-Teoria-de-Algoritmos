@@ -1,5 +1,5 @@
 import sys
-from parser import get_datasets
+from custom_utils import get_sets
 from heapq import heappush, heappop
 
 T, E, LIM_SUP = 0, 1, 0

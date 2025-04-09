@@ -1,7 +1,6 @@
 import unittest, os
 from tp1 import es_la_rata
-from parser import get_datasets
-from custom_sets_generator import custom_sets_generator
+from custom_utils import custom_sets_generator, get_sets
 
 
 class TestEncontrarSospechoso(unittest.TestCase):
@@ -30,21 +29,21 @@ def add_tests_for_files():
     folder_name = "sets/in"
     for filename in os.listdir(folder_name):
         test_name = f"test_{filename}".replace("-", "_").replace(".txt", "")
-        timeframes, timestamps = get_datasets(f"{folder_name}/{filename}")
+        timeframes, timestamps = get_sets(f"{folder_name}/{filename}")
         expected_result = "no" not in filename
 
         add_test(test_name, timeframes, timestamps, expected_result)
 
 
-def add_test_custom(n, is_the_rat, much_overlap):
-    timeframes, timestamps = custom_sets_generator(n, is_the_rat, much_overlap)
+def add_test_custom(n, is_the_rat, overlapping):
+    timeframes, timestamps = custom_sets_generator(n, is_the_rat, overlapping)
 
     test_name = f"test_{n}_"
     if is_the_rat:
         test_name += f"es_"
     else:
         test_name += f"no_es_"
-    if much_overlap:
+    if overlapping > 0.5:
         test_name += f"con_mucho_solapamiento"
     else:
         test_name += f"con_bajo_solapamiento"
@@ -54,10 +53,10 @@ def add_test_custom(n, is_the_rat, much_overlap):
 
 def add_tests_for_custom_sets():
     for n in [250, 1000, 6000, 8000]:
-        add_test_custom(n, True, False)
-        add_test_custom(n, False, False)
-        add_test_custom(n, True, True)
-        add_test_custom(n, False, True)
+        add_test_custom(n, True, 0.01)
+        add_test_custom(n, False, 0.01)
+        add_test_custom(n, True, 0.9)
+        add_test_custom(n, False, 0.9)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import scipy as sp
 
 from util import time_algorithm
 from tp1 import es_la_rata
-from custom_sets_generator import custom_sets_generator
+from custom_utils import custom_sets_generator
 
 # Parámetros
 REPETICIONES = 200
