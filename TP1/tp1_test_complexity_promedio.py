@@ -4,31 +4,31 @@ import scipy as sp
 
 from util import time_algorithm
 from tp1 import es_la_rata
-from gen_custom_sets import gen_custom_sets
+from custom_sets_generator import custom_sets_generator
 
 # Parámetros
-repeticiones = 200
-n_total = 1000  # Tamaño total del dataset a generar
-nombre_base = "temp_sospechoso"
+REPETICIONES = 200
+N_TOTAL = 1000  # Tamaño total del dataset a generar
+NOMBRE_BASE = "custom_sets/temp_sospechoso"
 
 # Generar archivos de datos
-for i in range(repeticiones):
+for i in range(REPETICIONES):
     if i % 2 == 0:
-        timeframes, timestamps = gen_custom_sets(n_total, True, False)
+        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, False)
     else:
-        timeframes, timestamps = gen_custom_sets(n_total, True, True)
+        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, True)
 
 # Definir el rango de tamaños de entrada
 min_n = 10
-x = np.linspace(min_n, n_total, min(100, n_total), dtype=int)
+x = np.linspace(min_n, N_TOTAL, min(100, N_TOTAL), dtype=int)
 
 # Calcular tiempo promedio para cada n
 y = []
 
 for n in x:
     tiempos_n = []
-    for i in range(repeticiones):
-        t = time_algorithm(es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n]))[
+    for i in range(REPETICIONES):
+        t = time_algorithm(es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False))[
             n
         ]
         tiempos_n.append(t)
@@ -63,7 +63,7 @@ for nombre, (modelo, color) in modelos.items():
     f, c = ajustar_y_graficar(modelo, nombre, color)
     coeficientes[nombre] = (f, c)
 
-ax.set_title(f"Tiempo promedio (repeticiones = {repeticiones})")
+ax.set_title(f"Tiempo promedio (repeticiones = {REPETICIONES})")
 ax.set_xlabel("Tamaño de entrada (n)")
 ax.set_ylabel("Tiempo (s)")
 ax.set_ylim(0, max(y) * 1.1)
