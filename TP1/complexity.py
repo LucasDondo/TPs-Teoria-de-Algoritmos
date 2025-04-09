@@ -13,9 +13,9 @@ N_TOTAL = 1000  # Tamaño total del dataset a generar
 # Generar archivos de datos
 for i in range(REPETICIONES):
     if i % 2 == 0:
-        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, False)
+        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, 0.1)
     else:
-        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, True)
+        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, 0.7)
 
 # Definir el rango de tamaños de entrada
 min_n = 10
@@ -27,9 +27,9 @@ y = []
 for n in x:
     tiempos_n = []
     for i in range(REPETICIONES):
-        t = time_algorithm(es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False))[
-            n
-        ]
+        t = time_algorithm(
+            es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False)
+        )[n]
         tiempos_n.append(t)
     y.append(np.mean(tiempos_n))
 

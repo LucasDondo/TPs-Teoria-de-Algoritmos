@@ -6,21 +6,21 @@ from custom_sets_generator import custom_sets_generator
 
 class TestEncontrarSospechoso(unittest.TestCase):
     def test_1_es_inicio(self):
-        self.assertEqual(es_la_rata([(2, 1)], [1]), True)
+        self.assertEqual(es_la_rata([(2, 1)], [1], False), True)
 
     def test_1_es_fin(self):
-        self.assertEqual(es_la_rata([(2, 1)], [3]), True)
+        self.assertEqual(es_la_rata([(2, 1)], [3], False), True)
 
     def test_1_no_es_antes(self):
-        self.assertEqual(es_la_rata([(2, 1)], [0]), False)
+        self.assertEqual(es_la_rata([(2, 1)], [0], False), False)
 
     def test_1_no_es_despues(self):
-        self.assertEqual(es_la_rata([(2, 1)], [4]), False)
+        self.assertEqual(es_la_rata([(2, 1)], [4], False), False)
 
 
 def add_test(test_name, timestamps_with_errors, timestamps, expected_result):
     def test(self):
-        actual_result = es_la_rata(timestamps_with_errors, timestamps)
+        actual_result = es_la_rata(timestamps_with_errors, timestamps, False)
         self.assertEqual(actual_result, expected_result)
 
     setattr(TestEncontrarSospechoso, test_name, test)
