@@ -9,7 +9,6 @@ from custom_sets_generator import custom_sets_generator
 # Parámetros
 REPETICIONES = 200
 N_TOTAL = 1000  # Tamaño total del dataset a generar
-NOMBRE_BASE = "custom_sets/temp_sospechoso"
 
 # Generar archivos de datos
 for i in range(REPETICIONES):
@@ -45,7 +44,7 @@ ax.plot(x, y, label="Medición (promedio)", color="blue")
 def ajustar_y_graficar(f, nombre, color):
     c, _ = sp.optimize.curve_fit(f, x, y)
     ajuste = f(x, *c)
-    ax.plot(x, ajuste, label=f"{nombre}: c1={c[0]:.2e}", color=color)
+    ax.plot(x, ajuste, label=f"{nombre}: c1={c[0]:.2e}, c2={c[1]:.2e}", color=color)
     return f, c
 
 

@@ -1,63 +1,49 @@
+import numpy as np
 import random
 
-
-def custom_sets_generator(n, es_la_rata, alto_solapamiento=False):
+def custom_sets_generator(n, si_asignable, indice_solapamiento):
     """
-    Genera intervalos y timestamps.
-
+    Genera intervalos y timestamps con solapamiento controlado de manera intuitiva.
+    
     Args:
-        n (int): Cantidad de intervalos y timestamps.
-        es_la_rata (bool): Si True, todos los timestamps estarán dentro de algún intervalo.
-        alto_solapamiento (bool): Si True, los intervalos estarán mayormente solapados.
+        n (int): Número de intervalos/timestamps.
+        si_asignable (bool): True si todos los timestamps deben ser asignables.
+        indice_solapamiento (float): 0 (sin solapamiento) a 1 (solapamiento máximo).
+        
+    Returns:
+        Tuple[List[Tuple[int, int]], List[int]]: (intervalos, timestamps)
     """
-    timeframes = []
-    timestamps = []
-
-    if n < 100:
-        rango_t = (200, 1000)
-        rango_e = (10, 100)
-        extra = 50
+    # Asegurar que el índice esté en [0, 1]
+    indice_solapamiento = max(0, min(1, indice_solapamiento))
+    
+    # 1. Generar intervalos base secuenciales (sin solapamiento)
+    t_base = np.linspace(0, n * 100, n, dtype=int)  # Centros equidistantes
+    e_base = 5
+    
+    # 2. Modificar intervalos según el índice de solapamiento
+    t_final = []
+    e_final = []
+    for i in range(n):
+        # Perturbar el centro según el índice de solapamiento
+        perturbacion = int((indice_solapamiento ** 2) * 500 * random.uniform(-1, 1))
+        t_new = t_base[i] + perturbacion
+        
+        # Aumentar el margen según el índice de solapamiento
+        e_new = e_base + int(indice_solapamiento * 200)
+        
+        t_final.append(t_new)
+        e_final.append(e_new)
+    
+    # 3. Generar timestamps coherentes
+    if si_asignable:
+        S = [random.randint(t - e, t + e) for t, e in zip(t_final, e_final)]
     else:
-        rango_t = (1000, 7000)
-        rango_e = (50, 500)
-        extra = 200
-
-    # Definimos el grado de solapamiento según el parámetro booleano
-    indice_solapamiento = 0.9 if alto_solapamiento else 0.0
-
-    base = random.randint(*rango_t)
-    prev_e = 0
-
-    for _ in range(n):
-        e = random.randint(*rango_e)
-
-        if indice_solapamiento == 0.0:
-            # No debe haber solapamiento
-            t = base + prev_e + e + extra
-            if t > rango_t[1]:  # Si se pasa del rango permitido, reiniciamos
-                base = random.randint(*rango_t)
-                t = base + prev_e + e + extra
-        else:
-            # Solapamiento controlado
-            paso_max = (1.0 - indice_solapamiento) * (rango_t[1] - rango_t[0]) / n
-            paso = int(paso_max)
-            t = base + random.randint(0, max(paso, 1))
-
-        base = t
-        prev_e = e
-
-        timeframes.append((t, e))
-
-        if es_la_rata:
-            s = random.randint(t - e, t + e)
-        else:
-            fuera = random.choice([True, False])
-            if fuera:
-                s = t + e + random.randint(1, extra)
-            else:
-                s = t - e - random.randint(1, extra)
-        timestamps.append(s)
-
-    timestamps.sort()
-
-    return timeframes, timestamps
+        S = [random.randint(t - e, t + e) for t, e in zip(t_final, e_final)]
+        # Forzar al menos un timestamp fuera de todos los intervalos
+        S[0] = max(t + e for t, e in zip(t_final, e_final)) + 100
+    
+    # 4. Ordenar y retornar
+    I = list(zip(t_final, e_final))
+    S_sorted = sorted(S)
+    
+    return I, S_sorted

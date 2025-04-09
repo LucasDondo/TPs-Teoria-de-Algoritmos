@@ -40,5 +40,5 @@ def plot_distribucion_intervalos(I):
 
 # Ejemplo de uso
 from custom_sets_generator import custom_sets_generator
-I, _ = custom_sets_generator(1000, True, False)
+I, _ = custom_sets_generator(1000, True, 1)
 plot_distribucion_intervalos(I)
