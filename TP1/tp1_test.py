@@ -1,6 +1,7 @@
 import unittest, os
-from tp1 import es_la_rata, get_timestamps
-from gen_custom_sets import gen_custom_sets
+from tp1 import es_la_rata
+from parser import get_datasets
+from custom_sets_generator import custom_sets_generator
 
 
 class TestEncontrarSospechoso(unittest.TestCase):
@@ -29,14 +30,14 @@ def add_tests_for_files():
     folder_name = "sets/in"
     for filename in os.listdir(folder_name):
         test_name = f"test_{filename}".replace("-", "_").replace(".txt", "")
-        timeframes, timestamps = get_timestamps(f"{folder_name}/{filename}")
+        timeframes, timestamps = get_datasets(f"{folder_name}/{filename}")
         expected_result = "no" not in filename
 
         add_test(test_name, timeframes, timestamps, expected_result)
 
 
 def add_test_custom(n, is_the_rat, much_overlap):
-    timeframes, timestamps = gen_custom_sets(n, is_the_rat, much_overlap)
+    timeframes, timestamps = custom_sets_generator(n, is_the_rat, much_overlap)
 
     test_name = f"test_{n}_"
     if is_the_rat:

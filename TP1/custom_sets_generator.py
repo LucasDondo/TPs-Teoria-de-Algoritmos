@@ -1,7 +1,7 @@
 import random
 
 
-def gen_custom_sets(n, es_la_rata, alto_solapamiento=False):
+def custom_sets_generator(n, es_la_rata, alto_solapamiento=False):
     """
     Genera intervalos y timestamps.
 
