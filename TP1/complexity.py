@@ -9,13 +9,8 @@ from custom_utils import custom_sets_generator
 # Parámetros
 REPETICIONES = 200
 N_TOTAL = 1000  # Tamaño total del dataset a generar
-
-# Generar archivos de datos
-for i in range(REPETICIONES):
-    if i % 2 == 0:
-        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, 0.1)
-    else:
-        timeframes, timestamps = custom_sets_generator(N_TOTAL, True, 0.7)
+ES_LA_RATA = True
+INDICE_SOLAPAMIENTO = 0
 
 # Definir el rango de tamaños de entrada
 min_n = 10
@@ -27,6 +22,8 @@ y = []
 for n in x:
     tiempos_n = []
     for i in range(REPETICIONES):
+        # Generar archivos de datos
+        timeframes, timestamps = custom_sets_generator(N_TOTAL, ES_LA_RATA, INDICE_SOLAPAMIENTO)
         t = time_algorithm(
             es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False)
         )[n]
