@@ -23,7 +23,9 @@ for n in x:
     tiempos_n = []
     for i in range(REPETICIONES):
         # Generar archivos de datos
-        timeframes, timestamps = custom_sets_generator(N_TOTAL, ES_LA_RATA, INDICE_SOLAPAMIENTO)
+        timeframes, timestamps = custom_sets_generator(
+            N_TOTAL, ES_LA_RATA, INDICE_SOLAPAMIENTO
+        )
         t = time_algorithm(
             es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False)
         )[n]
@@ -49,8 +51,6 @@ modelos = {
     "O(n log n)": (lambda x, c1, c2: c1 * x * np.log(x) + c2, "green"),
     "O(n^2)": (lambda x, c1, c2: c1 * x**2 + c2, "red"),
     "O(n^2 log n)": (lambda x, c1, c2: c1 * x**2 * np.log(x) + c2, "orange"),
-    "O(n^3)": (lambda x, c1, c2: c1 * x**3 + c2, "purple"),
-    "O(n^4)": (lambda x, c1, c2: c1 * x**4 + c2, "black"),
 }
 
 coeficientes = {}
