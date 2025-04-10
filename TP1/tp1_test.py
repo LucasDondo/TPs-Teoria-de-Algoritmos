@@ -29,14 +29,14 @@ def add_tests_for_files():
     folder_name = "sets/in"
     for filename in os.listdir(folder_name):
         test_name = f"test_{filename}".replace("-", "_").replace(".txt", "")
-        timeframes, timestamps = get_sets(f"{folder_name}/{filename}")
+        intervalos, timestamps = get_sets(f"{folder_name}/{filename}")
         expected_result = "no" not in filename
 
-        add_test(test_name, timeframes, timestamps, expected_result)
+        add_test(test_name, intervalos, timestamps, expected_result)
 
 
 def add_test_custom(n, is_the_rat, overlapping):
-    timeframes, timestamps = custom_sets_generator(n, is_the_rat, overlapping)
+    intervalos, timestamps = custom_sets_generator(n, is_the_rat, overlapping)
 
     test_name = f"test_{n}_"
     if is_the_rat:
@@ -48,7 +48,7 @@ def add_test_custom(n, is_the_rat, overlapping):
     else:
         test_name += f"con_bajo_solapamiento"
 
-    add_test(test_name, timeframes, timestamps, is_the_rat)
+    add_test(test_name, intervalos, timestamps, is_the_rat)
 
 
 def add_tests_for_custom_sets():

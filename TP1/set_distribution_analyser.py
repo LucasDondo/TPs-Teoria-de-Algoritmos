@@ -2,10 +2,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-def plot_distribucion_intervalos(timeframes):
+def plot_distribucion_intervalos(intervalos):
     # Convertir a arrays numpy para operaciones vectorizadas
-    t = np.array([x[0] for x in timeframes])
-    e = np.array([x[1] for x in timeframes])
+    t = np.array([x[0] for x in intervalos])
+    e = np.array([x[1] for x in intervalos])
     lim_inf = t - e
     lim_sup = t + e
 

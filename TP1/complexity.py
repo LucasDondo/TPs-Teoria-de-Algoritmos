@@ -23,11 +23,11 @@ for n in x:
     tiempos_n = []
     for i in range(REPETICIONES):
         # Generar archivos de datos
-        timeframes, timestamps = custom_sets_generator(
+        intervalos, timestamps = custom_sets_generator(
             N_TOTAL, ES_LA_RATA, INDICE_SOLAPAMIENTO
         )
         t = time_algorithm(
-            es_la_rata, [n], lambda n: (timeframes[:n], timestamps[:n], False)
+            es_la_rata, [n], lambda n: (intervalos[:n], timestamps[:n], False)
         )[n]
         tiempos_n.append(t)
     y.append(np.mean(tiempos_n))
