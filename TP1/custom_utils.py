@@ -1,10 +1,9 @@
 import numpy as np
 import random
 
-
 def custom_sets_generator(n, si_asignable, indice_solapamiento):
     """
-    Genera intervalos y timestamps con solapamiento controlado de manera intuitiva.
+     Genera intervalos y timestamps con solapamiento controlado.
 
     Args:
         n (int): Número de intervalos/timestamps.
@@ -14,40 +13,47 @@ def custom_sets_generator(n, si_asignable, indice_solapamiento):
     Returns:
         Tuple[List[Tuple[int, int]], List[int]]: (intervalos, timestamps)
     """
-    # Asegurar que el índice esté en [0, 1]
-    indice_solapamiento = max(0, min(1, indice_solapamiento))
-
-    # 1. Generar intervalos base secuenciales (sin solapamiento)
-    t_base = np.linspace(0, n * 100, n, dtype=int)  # Centros equidistantes
-    e_base = 5
-
-    # 2. Modificar intervalos según el índice de solapamiento
-    t_final = []
-    e_final = []
-    for i in range(n):
-        # Perturbar el centro según el índice de solapamiento
-        perturbacion = int((indice_solapamiento**2) * 500 * random.uniform(-1, 1))
-        t_new = t_base[i] + perturbacion
-
-        # Aumentar el margen según el índice de solapamiento
-        e_new = e_base + int(indice_solapamiento * 200)
-
-        t_final.append(t_new)
-        e_final.append(e_new)
-
-    # 3. Generar timestamps coherentes
-    if si_asignable:
-        S = [random.randint(t - e, t + e) for t, e in zip(t_final, e_final)]
+    # Validación
+    if n < 1: return [], []
+    indice = max(0, min(1, indice_solapamiento))
+    
+    # Parámetros autoajustables
+    RANGO = int(np.log(n) * 1000)  # Rango de los centros (logarítmico)
+    MARGEN_BASE = 20 + (150 * indice)  # Margen base (crece con indice)
+    CLUSTERS = max(3, int(n**0.33))  # Nº clusters (crece suavemente con n)
+    
+    # Distribución de centros
+    if indice < 0.2:
+        centros = np.linspace(0, RANGO * 0.9, n, dtype=int)
     else:
-        S = [random.randint(t - e, t + e) for t, e in zip(t_final, e_final)]
-        # Forzar al menos un timestamp fuera de todos los intervalos
-        S[0] = max(t + e for t, e in zip(t_final, e_final)) + 100
-
-    # 4. Ordenar y retornar
-    I = list(zip(t_final, e_final))
-    S_sorted = sorted(S)
-
-    return I, S_sorted
+        cluster_centers = np.linspace(0, RANGO, CLUSTERS)
+        centros = [
+            int(np.clip(random.gauss(random.choice(cluster_centers), RANGO/(CLUSTERS*3)), 0, RANGO))
+            for _ in range(n)
+        ]
+    
+    # Márgenes dinámicos
+    margenes = [max(1, int(MARGEN_BASE * random.uniform(0.8, 1.3))) for _ in range(n)]
+    intervalos = list(zip(centros, margenes))
+    
+    # 2. Generación de timestamps
+    S = []
+    if si_asignable:
+        # Asignación DIRECTA: 1 timestamp por intervalo
+        S = [random.randint(t - e, t + e) for t, e in intervalos]
+    else:
+        # Modo aleatorio (90% dentro, 10% fuera)
+        for _ in range(n):
+            if random.random() < 0.9:
+                t, e = random.choice(intervalos)
+                S.append(random.randint(t - e, t + e))
+            else:
+                S.append(random.choice([
+                    random.randint(-1000, 0),
+                    random.randint(RANGO + 1, RANGO + 1000)
+                ]))
+        
+    return intervalos, sorted(S)
 
 
 def get_sets(file_path):
