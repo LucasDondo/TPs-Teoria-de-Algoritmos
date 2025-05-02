@@ -1,6 +1,5 @@
 from collections import defaultdict
 from math import inf
-from typing import Iterable, List, Tuple, Set
 from pathlib import Path
 from utils import cargar_diccionario_txt
 
@@ -24,58 +23,79 @@ def coste_palabra(pal, exc, penal_short = 2):
 
 
 # ------------------------------------------------------------------ #
-# ruptura óptima con penalizaciones
+# Algoritmo de ruptura óptima con penalizaciones
 # ------------------------------------------------------------------ #
-def word_break(texto, dic, exc = None, min_len = 2):
-    exc = exc or set()
+def word_break(texto, dic, exc = None, min_len = 2):  
+    exc = exc or set()  
 
-    # filtrar por longitud mínima salvo exenciones
-    dic_filtrado = {w for w in dic if len(w) >= min_len or w in exc}
-    if not dic_filtrado:
-        return False, []
+    # Filtrar por longitud mínima salvo excepciones  
+    dic_filtrado = {w for w in dic if len(w) >= min_len or w in exc}  
+    if not dic_filtrado:  
+        return False, []  
 
-    # agrupar por longitud
-    by_len = defaultdict(set)
-    for w in dic_filtrado:
-        by_len[len(w)].add(w)
-    largos = sorted(by_len.keys(), reverse=True)
+    # Agrupar por longitud  
+    by_len = defaultdict(set)  
+    for w in dic_filtrado:  
+        by_len[len(w)].add(w)  
+    largos = sorted(by_len.keys(), reverse=True)  
 
-    n = len(texto)
-    # dp[i] = (penal_total, n_pal, -suma_len², prev_idx)
-    dp = [(inf, inf, 0, -1) for _ in range(n + 1)]
-    dp[0] = (0, 0, 0, -1)  # estado base
+    n = len(texto)  
+    # dp[i] = (penal_total, n_pal)  
+    dp = [(inf, inf) for _ in range(n + 1)]  
+    dp[0] = (0, 0)  # Estado base  
 
-    for i in range(1, n + 1):
-        for L in largos:
-            if L > i:
-                continue
-            j = i - L
-            if dp[j][0] == inf:  # prefijo imposible
-                continue
-            sub = texto[j:i]
-            if sub in by_len[L]:
-                penal = coste_palabra(sub, exc)
-                cand = (
-                    dp[j][0] + penal,  # penal acumulada
-                    dp[j][1] + 1,  # +1 palabra
-                    dp[j][2] - L * L,  # 3º criterio
-                    j,
-                )  # corte
-                if cand[:3] < dp[i][:3]:  # orden lexicográfico
-                    dp[i] = cand
+    # Construcción de la tabla dp  
+    for i in range(1, n + 1):  
+        for L in largos:  
+            if L > i:  
+                continue  
+            j = i - L  
+            if dp[j][0] == inf:  # Prefijo imposible  
+                continue  
+            
+            sub = texto[j:i]  
+            if sub in by_len[L]:  
+                penal = coste_palabra(sub, exc)  
+                # Cálculo de la penalización acumulada  
+                cand_penal, cand_n_pal = dp[j][0] + penal, dp[j][1] + 1  
 
-    if dp[n][0] == inf:
-        return False, []
+                if (cand_penal, cand_n_pal) < dp[i]:  # Comparar por penal_total y n_pal  
+                    dp[i] = (cand_penal, cand_n_pal)  
 
-    # reconstruir
-    out: List[str] = []
-    i = n
-    while i > 0:
-        j = dp[i][3]
-        out.append(texto[j:i])
-        i = j
-    out.reverse()
-    return True, out
+    # Evaluar si hay solución  
+    if dp[n][0] == inf:  
+        return False, []  
+
+    # Llamar a la función de reconstrucción  
+    palabras = reconstruir_solucion(dp, texto, by_len, exc, largos)  
+    
+    return True, palabras  
+
+
+# ------------------------------------------------------------------ #
+# Reconstruir solución
+# ------------------------------------------------------------------ #
+def reconstruir_solucion(dp, texto, by_len, exc, largos):  
+    palabras = []  
+    i = len(texto)  
+
+    while i > 0:  
+        for L in largos:  
+            if L > i:  
+                continue  
+            j = i - L  
+            sub = texto[j:i]  
+            if sub in by_len[L]:  
+                penal = coste_palabra(sub, exc)  
+                # Asegurarse de que la penalización coincide  
+                if dp[j][0] + penal == dp[i][0]:  
+                    palabras.append(sub)  
+                    i = j  # Desplazarse hacia la izquierda  
+                    break  
+
+    palabras.reverse()  
+    return palabras
+
 
 # ------------------------------------------------------------------ #
 # Procesar línea por línea
