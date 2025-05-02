@@ -2,6 +2,13 @@ from collections import defaultdict
 from math import inf
 from pathlib import Path
 from utils import cargar_diccionario_txt
+import sys
+
+# ------------------------------------------------------------------ #
+# Config
+# ------------------------------------------------------------------ #
+RUTA_DICT = "0_palabras_todas.txt"
+SEPARADOR = " | "
 
 
 # ------------------------------------------------------------------ #
@@ -109,19 +116,28 @@ def procesar_archivo(input_file, diccionario, exc = None, min_len = 2):
                 continue
             ok, segmentacion = word_break(mensaje, diccionario, exc, min_len)
             if ok:
-                print(f"Line {idx:02d}: {' | '.join(segmentacion)}")
+                print(SEPARADOR.join(segmentacion))
             else:
-                print(f"Line {idx:02d}: No es un mensaje")
+                print(f"No es un mensaje")
 
 
 # --------------------------------------------------------------------------- #
-# Ejemplo de uso
+# Main
 # --------------------------------------------------------------------------- #
 if __name__ == "__main__":
-    # 1. Cargar diccionario desde archivo
-    #diccionario = cargar_diccionario_txt("tests/corto.txt")
-    diccionario = cargar_diccionario_txt("0_palabras_todas.txt")
+    # 0. Comprobar argumentos
+    if len(sys.argv) != 2:
+        print("Uso: python3 tp2.py <ruta_archivo>")
+        sys.exit(1)
+    # 1. Comprobar existencia del archivo
+    archivo = Path(sys.argv[1])
+    if not archivo.is_file():
+        print(f"El archivo {archivo} no existe.")
+        sys.exit(1)
+    
+    # 2. Cargar diccionario desde archivo
+    diccionario = cargar_diccionario_txt(RUTA_DICT)
     excepciones = {"a", "y", "o"}  # las más frecuentes de 1 letra
 
-    # 2. Procesar el archivo de entrada
-    procesar_archivo("tests/500_in.txt", diccionario, exc=excepciones, min_len=2)
+    # 3. Procesar el archivo de entrada
+    procesar_archivo(archivo, diccionario, exc=excepciones, min_len=2)
