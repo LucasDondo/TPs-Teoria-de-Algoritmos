@@ -31,12 +31,12 @@ def coste_palabra(pal, exc, penal_short = 2):
 # ------------------------------------------------------------------ #
 # Algoritmo de ruptura óptima con penalizaciones
 # ------------------------------------------------------------------ #
-def word_break(texto, by_len, exc = None):  
+def word_break(texto, dict, exc = None):  
     exc = exc or set()  
 
-    largos = sorted(by_len.keys(), reverse=True)  
+    largos = sorted(dict.keys(), reverse=True)  
+    n = len(texto)
 
-    n = len(texto)  
     # dp[i] = (penal_total, n_pal)  
     dp = [(inf, inf) for _ in range(n + 1)]  
     dp[0] = (0, 0)  # Estado base  
@@ -51,7 +51,7 @@ def word_break(texto, by_len, exc = None):
                 continue  
             
             sub = texto[j:i]  
-            if sub in by_len[L]:  
+            if sub in dict[L]:  
                 penal = coste_palabra(sub, exc)  
                 # Cálculo de la penalización acumulada  
                 cand_penal, cand_n_pal = dp[j][0] + penal, dp[j][1] + 1  
@@ -64,7 +64,7 @@ def word_break(texto, by_len, exc = None):
         return False, []  
 
     # Llamar a la función de reconstrucción  
-    palabras = reconstruir_solucion(dp, texto, by_len, exc, largos)  
+    palabras = reconstruir_solucion(dp, texto, dict, exc, largos)  
     
     return True, palabras  
 
@@ -72,7 +72,7 @@ def word_break(texto, by_len, exc = None):
 # ------------------------------------------------------------------ #
 # Reconstruir solución
 # ------------------------------------------------------------------ #
-def reconstruir_solucion(dp, texto, by_len, exc, largos):  
+def reconstruir_solucion(dp, texto, dict, exc, largos):  
     palabras = []  
     i = len(texto)  
 
@@ -82,7 +82,7 @@ def reconstruir_solucion(dp, texto, by_len, exc, largos):
                 continue  
             j = i - L  
             sub = texto[j:i]  
-            if sub in by_len[L]:  
+            if sub in dict[L]:  
                 penal = coste_palabra(sub, exc)  
                 # Asegurarse de que la penalización coincide  
                 if dp[j][0] + penal == dp[i][0]:  
@@ -97,14 +97,14 @@ def reconstruir_solucion(dp, texto, by_len, exc, largos):
 # ------------------------------------------------------------------ #
 # Procesar línea por línea
 # ------------------------------------------------------------------ #
-def procesar_archivo(input_file, diccionario, exc = None):
+def procesar_archivo(input_file, dict, exc = None):
     with Path(input_file).open(encoding="utf8") as f:
-        for idx, linea in enumerate(f, start=1):
+        for linea in f:
             mensaje = "".join(ch for ch in linea if not ch.isspace()).lower()  # Normalizar
             if not mensaje:  # Línea vacía
-                print(f"Línea {idx:02d}: No es un mensaje")
+                print(f"No es un mensaje")
                 continue
-            ok, segmentacion = word_break(mensaje, diccionario, exc)
+            ok, segmentacion = word_break(mensaje, dict, exc)
             if ok:
                 print(SEPARADOR.join(segmentacion))
             else:
