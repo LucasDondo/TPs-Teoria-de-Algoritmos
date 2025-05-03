@@ -13,26 +13,27 @@ SEPARADOR = " | "
 # ------------------------------------------------------------------ #
 # coste / penalización de cada palabra
 # ------------------------------------------------------------------ #
-def coste_palabra(pal, exc, penal_short = 2):
+def coste_palabra(pal):
     """
-    • Si la palabra está en exc (p.e. {'a','y','o'}) → 0
-    • Si len(pal) == 1 y NO está en exc           → penal_short
+    • Si len(pal) == 1                              → 2
     • Si len(pal) == 2                              → 1
     • Largos ≥3                                     → 0
     """
     n = len(pal)
-    if n == 1:
-        return 0 if pal in exc else penal_short
-    if n == 2:
-        return 1
-    return 0
+
+    match n:
+        case 1:
+            return 2
+        case 2:
+            return 1
+        case default:
+            return 0
 
 
 # ------------------------------------------------------------------ #
 # Algoritmo de ruptura óptima con penalizaciones
 # ------------------------------------------------------------------ #
-def word_break(texto, dict, exc = None):  
-    exc = exc or set()  
+def word_break(texto, dict):
 
     largos = sorted(dict.keys(), reverse=True)  
     n = len(texto)
@@ -48,7 +49,7 @@ def word_break(texto, dict, exc = None):
                 continue
             sub = texto[i-L:i]  
             if sub in dict[L]:  
-                penal = coste_palabra(sub, exc)  
+                penal = coste_palabra(sub)  
                 dp[i] = min(dp[i], dp[i-L] + penal)
 
     # Evaluar si hay solución  
@@ -56,7 +57,7 @@ def word_break(texto, dict, exc = None):
         return False, []
 
     # Llamar a la función de reconstrucción  
-    palabras = reconstruir_solucion(dp, texto, dict, exc, largos)  
+    palabras = reconstruir_solucion(dp, texto, dict, largos)  
     
     return True, palabras  
 
@@ -64,7 +65,7 @@ def word_break(texto, dict, exc = None):
 # ------------------------------------------------------------------ #
 # Reconstruir solución
 # ------------------------------------------------------------------ #
-def reconstruir_solucion(dp, texto, dict, exc, largos):  
+def reconstruir_solucion(dp, texto, dict, largos):  
     palabras = []  
     i = len(texto)  
 
@@ -74,7 +75,7 @@ def reconstruir_solucion(dp, texto, dict, exc, largos):
                 continue  
             sub = texto[i-L:i]
             if sub in dict[L]:
-                penal = coste_palabra(sub, exc)  
+                penal = coste_palabra(sub)  
                 if dp[i] == dp[i-L] + penal:  
                     palabras.append(sub)  
                     i -= L  
@@ -90,14 +91,14 @@ def reconstruir_solucion(dp, texto, dict, exc, largos):
 # ------------------------------------------------------------------ #
 # Procesar línea por línea
 # ------------------------------------------------------------------ #
-def procesar_archivo(input_file, dict, exc = None):
+def procesar_archivo(input_file, dict):
     with Path(input_file).open(encoding="utf8") as f:
         for linea in f:
             mensaje = "".join(ch for ch in linea if not ch.isspace()).lower()  # Normalizar
             if not mensaje:  # Línea vacía
                 print(f"No es un mensaje")
                 continue
-            ok, segmentacion = word_break(mensaje, dict, exc)
+            ok, segmentacion = word_break(mensaje, dict)
             if ok:
                 print(SEPARADOR.join(segmentacion))
             else:
@@ -123,4 +124,4 @@ if __name__ == "__main__":
     excepciones = {"a", "y", "o"}  # las más frecuentes de 1 letra
 
     # 3. Procesar el archivo de entrada
-    procesar_archivo(archivo, diccionario, exc=excepciones)
+    procesar_archivo(archivo, diccionario)
