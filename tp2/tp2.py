@@ -37,31 +37,23 @@ def word_break(texto, dict, exc = None):
     largos = sorted(dict.keys(), reverse=True)  
     n = len(texto)
 
-    # dp[i] = (penal_total, n_pal)  
-    dp = [(inf, inf) for _ in range(n + 1)]  
-    dp[0] = (0, 0)  # Estado base  
+    # dp[i] = min(dp[i], dp[i-L] + penalizacion[i-L:i])
+    dp = [inf for _ in range(n + 1)]  
+    dp[0] = 0  # Estado base  
 
     # Construcción de la tabla dp  
-    for i in range(1, n + 1):  
+    for i in range(1, n + 1):
         for L in largos:  
             if L > i:  
-                continue  
-            j = i - L  
-            if dp[j][0] == inf:  # Prefijo imposible  
-                continue  
-            
-            sub = texto[j:i]  
+                continue
+            sub = texto[i-L:i]  
             if sub in dict[L]:  
                 penal = coste_palabra(sub, exc)  
-                # Cálculo de la penalización acumulada  
-                cand_penal, cand_n_pal = dp[j][0] + penal, dp[j][1] + 1  
-
-                if (cand_penal, cand_n_pal) < dp[i]:  # Comparar por penal_total y n_pal  
-                    dp[i] = (cand_penal, cand_n_pal)  
+                dp[i] = min(dp[i], dp[i-L] + penal)
 
     # Evaluar si hay solución  
-    if dp[n][0] == inf:  
-        return False, []  
+    if dp[n] == inf:  
+        return False, []
 
     # Llamar a la función de reconstrucción  
     palabras = reconstruir_solucion(dp, texto, dict, exc, largos)  
@@ -80,15 +72,16 @@ def reconstruir_solucion(dp, texto, dict, exc, largos):
         for L in largos:  
             if L > i:  
                 continue  
-            j = i - L  
-            sub = texto[j:i]  
-            if sub in dict[L]:  
+            sub = texto[i-L:i]
+            if sub in dict[L]:
                 penal = coste_palabra(sub, exc)  
-                # Asegurarse de que la penalización coincide  
-                if dp[j][0] + penal == dp[i][0]:  
+                if dp[i] == dp[i-L] + penal:  
                     palabras.append(sub)  
-                    i = j  # Desplazarse hacia la izquierda  
-                    break  
+                    i -= L  
+                    break
+        else:
+            # No se encontró una palabra válida  
+            return False, []
 
     palabras.reverse()  
     return palabras
