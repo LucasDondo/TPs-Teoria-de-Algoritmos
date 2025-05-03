@@ -1,30 +1,21 @@
 import json
 import pickle
-from pathlib import Path  
-from typing import Dict, Set
-
-PALABRAS_FRECUENTES = {  
-    "a", "y", "o", "e",       # conjunciones/​preposiciones 1‑letra  
-    "el", "la", "los", "las",  
-    "un", "una", "unos", "unas",  
-    "al", "del",              # contracciones  
-} 
+from pathlib import Path
 
 # ------------------------------------------------------------------ #
 # util: leer diccionario .txt (una palabra por línea)
 # ------------------------------------------------------------------ #
-def cargar_diccionario_txt(ruta: str | Path, minus: bool = True) -> Set[str]:
+def cargar_diccionario_txt(ruta, minus):
     ruta = Path(ruta).expanduser()
     with ruta.open(encoding="utf8") as f:
         diccionario = {l.strip().lower() if minus else l.strip() for l in f if l.strip()} 
-        diccionario.update(PALABRAS_FRECUENTES) # parche
         return diccionario
 
 # ------------------------------------------------------------------ #
 # util: leer mensaje .txt (una línea)
 # ------------------------------------------------------------------ #
 
-def leer_mensaje_txt(ruta: str | Path, minusculas: bool = True) -> str:  
+def leer_mensaje_txt(ruta, minusculas):  
     """  
     Devuelve el contenido del archivo como una sola línea, sin espacios.  
 
@@ -37,7 +28,7 @@ def leer_mensaje_txt(ruta: str | Path, minusculas: bool = True) -> str:
     return sin_espacios.lower() if minusculas else sin_espacios
 
 
-def cargar_diccionario_json(path: str | Path) -> Dict[int, Set[str]]:  
+def cargar_diccionario_json(path):  
     with open(path, 'r', encoding='utf8') as f:  
         by_len = json.load(f)  
         # Convertir las listas a sets para uso posterior  

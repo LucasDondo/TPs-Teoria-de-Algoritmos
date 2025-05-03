@@ -1,28 +1,42 @@
 import pickle
 from pathlib import Path
 from collections import defaultdict
-from utils import cargar_diccionario_txt, PALABRAS_FRECUENTES
+import sys
+from utils import cargar_diccionario_txt
 
-def guardar_diccionario_pickle(diccionario: set, ruta: str | Path) -> None:
+PALABRAS_FRECUENTES = {  
+    "a", "y", "o", "e",       # conjunciones/​preposiciones 1‑letra  
+    "el", "la", "los", "las",  
+    "un", "una", "unos", "unas",  
+    "al", "del",              # contracciones  
+}
+
+def guardar_diccionario_pickle(diccionario, ruta):
     by_len = defaultdict(set)
     for w in diccionario:
         by_len[len(w)].add(w)
 
     # Agregar palabras frecuentes al diccionario (parche)  
-    for w in PALABRAS_FRECUENTES:  
-        by_len[len(w)].add(w)
+    # for w in PALABRAS_FRECUENTES:  
+    #     by_len[len(w)].add(w)
 
     with open(ruta, 'wb') as f:  # Abre el archivo en modo binario
         # Serializar el defaultdict directamente
         pickle.dump(by_len, f)  # Guardar el dict con sets
 
-def main():  
-    # Cargar diccionario desde archivo de texto  
-    diccionario = cargar_diccionario_txt("0_palabras_todas.txt")  
-    # Guardarlo en formato pickle
-    nombre_archivo = "dict.pkl"
-    guardar_diccionario_pickle(diccionario, nombre_archivo)
-    print(f"Diccionario guardado en {nombre_archivo}")
-
 if __name__ == "__main__":  
-    main()
+    if(len(sys.argv) != 2):
+        print("Uso: python3 generar_dict.py <ruta_archivo>")
+        sys.exit(1)
+    # 1. Comprobar existencia del archivo
+    archivo = Path(sys.argv[1])
+    if not archivo.is_file():
+        print(f"El archivo {archivo} no existe.")
+        sys.exit(1)
+    # 2. Cargar diccionario desde archivo
+    diccionario = cargar_diccionario_txt(archivo)
+    # 3. Guardar el diccionario en formato pickle en ruta ./dict/<nombre_archivo>.pkl
+    nombre_archivo = archivo.stem  # Nombre del archivo sin extensión
+    ruta_dict = Path(f"./dict/{nombre_archivo}.pkl")
+    ruta_dict.parent.mkdir(parents=True, exist_ok=True)  # Crear directorio si no existe
+    guardar_diccionario_pickle(diccionario, ruta_dict)
