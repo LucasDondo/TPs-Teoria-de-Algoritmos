@@ -1,13 +1,12 @@
-from collections import defaultdict
 from math import inf
 from pathlib import Path
-from utils import cargar_diccionario_txt
+from utils import cargar_diccionario_json
 import sys
 
 # ------------------------------------------------------------------ #
 # Config
 # ------------------------------------------------------------------ #
-RUTA_DICT = "0_palabras_todas.txt"
+RUTA_DICT = "dict.json"
 SEPARADOR = " | "
 
 
@@ -32,18 +31,9 @@ def coste_palabra(pal, exc, penal_short = 2):
 # ------------------------------------------------------------------ #
 # Algoritmo de ruptura óptima con penalizaciones
 # ------------------------------------------------------------------ #
-def word_break(texto, dic, exc = None, min_len = 2):  
+def word_break(texto, by_len, exc = None):  
     exc = exc or set()  
 
-    # Filtrar por longitud mínima salvo excepciones  
-    dic_filtrado = {w for w in dic if len(w) >= min_len or w in exc}  
-    if not dic_filtrado:  
-        return False, []  
-
-    # Agrupar por longitud  
-    by_len = defaultdict(set)  
-    for w in dic_filtrado:  
-        by_len[len(w)].add(w)  
     largos = sorted(by_len.keys(), reverse=True)  
 
     n = len(texto)  
@@ -107,14 +97,14 @@ def reconstruir_solucion(dp, texto, by_len, exc, largos):
 # ------------------------------------------------------------------ #
 # Procesar línea por línea
 # ------------------------------------------------------------------ #
-def procesar_archivo(input_file, diccionario, exc = None, min_len = 2):
+def procesar_archivo(input_file, diccionario, exc = None):
     with Path(input_file).open(encoding="utf8") as f:
         for idx, linea in enumerate(f, start=1):
             mensaje = "".join(ch for ch in linea if not ch.isspace()).lower()  # Normalizar
             if not mensaje:  # Línea vacía
                 print(f"Línea {idx:02d}: No es un mensaje")
                 continue
-            ok, segmentacion = word_break(mensaje, diccionario, exc, min_len)
+            ok, segmentacion = word_break(mensaje, diccionario, exc)
             if ok:
                 print(SEPARADOR.join(segmentacion))
             else:
@@ -136,8 +126,8 @@ if __name__ == "__main__":
         sys.exit(1)
     
     # 2. Cargar diccionario desde archivo
-    diccionario = cargar_diccionario_txt(RUTA_DICT)
+    diccionario = cargar_diccionario_json(RUTA_DICT)
     excepciones = {"a", "y", "o"}  # las más frecuentes de 1 letra
 
     # 3. Procesar el archivo de entrada
-    procesar_archivo(archivo, diccionario, exc=excepciones, min_len=2)
+    procesar_archivo(archivo, diccionario, exc=excepciones)

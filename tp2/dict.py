@@ -1,14 +1,18 @@
-from pathlib import Path  
-dic = {l.strip().lower() for l in Path("0_palabras_todas.txt").read_text(encoding="utf8").splitlines()}  
-for w in ["a", "las", "al", "as"]:  
-    print(w, w in dic)  
+from utils import cargar_diccionario_json, PALABRAS_FRECUENTES
 
-def chequeo_basico(dic: set[str]):  
-    must = {"a", "y", "o", "las", "los", "al", "del", "el", "en"}  
-    faltan = sorted(w for w in must if w not in dic)  
-    if faltan:  
-        print("Estas palabras no están en el diccionario:", ", ".join(faltan))  
-    else:  
-        print("Diccionario OK (todas las palabras frecuentes presentes)")  
+def chequeo_basico(dic):  
+    must = PALABRAS_FRECUENTES
+    faltan = set()
+    for w in must:
+        if len(w) not in dic or w not in dic[len(w)]:
+            faltan.add(w)
+    if faltan:
+        print(f"Faltan palabras frecuentes: {faltan}")
+    else:
+        print("Chequeo básico: OK")
 
-chequeo_basico(dic)
+if __name__ == "__main__":  
+    # Cargar diccionario desde archivo de texto  
+    diccionario = cargar_diccionario_json("dict.json")
+    # Realizar chequeo básico
+    chequeo_basico(diccionario)

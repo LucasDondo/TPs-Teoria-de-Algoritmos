@@ -1,5 +1,6 @@
-from pathlib import Path
-from typing import Set
+import json   
+from pathlib import Path  
+from typing import Dict, Set
 
 PALABRAS_FRECUENTES = {  
     "a", "y", "o", "e",       # conjunciones/​preposiciones 1‑letra  
@@ -32,4 +33,11 @@ def leer_mensaje_txt(ruta: str | Path, minusculas: bool = True) -> str:
     ruta = Path(ruta).expanduser()  
     texto = ruta.read_text(encoding="utf8")   
     sin_espacios = "".join(ch for ch in texto if not ch.isspace())  
-    return sin_espacios.lower() if minusculas else sin_espacios  
+    return sin_espacios.lower() if minusculas else sin_espacios
+
+
+def cargar_diccionario_json(path: str | Path) -> Dict[int, Set[str]]:  
+    with open(path, 'r', encoding='utf8') as f:  
+        by_len = json.load(f)  
+        # Convertir las listas a sets para uso posterior  
+        return {int(k): set(v) for k, v in by_len.items()}
