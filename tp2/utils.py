@@ -1,4 +1,5 @@
-import json   
+import json
+import pickle
 from pathlib import Path  
 from typing import Dict, Set
 
@@ -41,3 +42,8 @@ def cargar_diccionario_json(path: str | Path) -> Dict[int, Set[str]]:
         by_len = json.load(f)  
         # Convertir las listas a sets para uso posterior  
         return {int(k): set(v) for k, v in by_len.items()}
+
+
+def cargar_diccionario_pickle(ruta: str | Path):  
+    with open(ruta, 'rb') as f:  
+        return pickle.load(f)  # Cargar el dict con sets

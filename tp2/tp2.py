@@ -1,12 +1,12 @@
 from math import inf
 from pathlib import Path
-from utils import cargar_diccionario_json
+from utils import cargar_diccionario_pickle
 import sys
 
 # ------------------------------------------------------------------ #
 # Config
 # ------------------------------------------------------------------ #
-RUTA_DICT = "dict.json"
+RUTA_DICT = "dict.pkl"
 SEPARADOR = " | "
 
 
@@ -119,7 +119,7 @@ if __name__ == "__main__":
         sys.exit(1)
     
     # 2. Cargar diccionario desde archivo
-    diccionario = cargar_diccionario_json(RUTA_DICT)
+    diccionario = cargar_diccionario_pickle(RUTA_DICT)
     excepciones = {"a", "y", "o"}  # las más frecuentes de 1 letra
 
     # 3. Procesar el archivo de entrada

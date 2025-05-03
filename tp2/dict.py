@@ -1,4 +1,4 @@
-from utils import cargar_diccionario_json, PALABRAS_FRECUENTES
+from utils import cargar_diccionario_pickle, PALABRAS_FRECUENTES
 
 def chequeo_basico(dic):  
     must = PALABRAS_FRECUENTES
@@ -13,6 +13,6 @@ def chequeo_basico(dic):
 
 if __name__ == "__main__":  
     # Cargar diccionario desde archivo de texto  
-    diccionario = cargar_diccionario_json("dict.json")
+    diccionario = cargar_diccionario_pickle("dict.pkl")
     # Realizar chequeo básico
     chequeo_basico(diccionario)
