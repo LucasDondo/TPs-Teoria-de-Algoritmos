@@ -1,7 +1,7 @@
 # test_complexity.py  
-from random import seed, choice, randrange  
+from random import seed, choice, randint  
 import matplotlib.pyplot as plt  
-from concurrent.futures import ProcessPoolExecutor, as_completed  
+from time_complexity_util import time_algorithm
 import time  
 import os  
 import numpy as np  
@@ -16,71 +16,66 @@ MAX_WORKERS = max(1, (os.cpu_count() or 0) // 4)
 # Configuración  
 seed(11001)  
 RUTA_DICT = "dict/grande.pkl"  # Ruta al diccionario en formato pickle 
-diccionario = cargar_diccionario_pickle(RUTA_DICT)  # Diccionario: {longitud: {palabras}}  
-excepciones = {"a", "y", "o"}  # Palabras de excepciones  
+diccionario = cargar_diccionario_pickle(RUTA_DICT)  # Diccionario: {longitud: {palabras}}
 
-def generate_test_cases(num_cases, dictionary, alter=False):  
+def generate_text(target_length, dictionary, word_length, dispersion=0):  
     """  
-    Genera casos de prueba aleatorios para el algoritmo word_break.   
-    Si alter es False, solo usa palabras del diccionario.  
-    Si alter es True, incluye palabras alteradas.  
+    Genera un único texto de longitud específica compuesto por palabras del diccionario.  
+    Controla la longitud y dispersión de las palabras.  
+    
+    Args:  
+        target_length (int): Longitud total del texto a generar.  
+        dictionary (dict): Diccionario que contiene listas de palabras por longitud.  
+        word_length (int): Longitud promedio de las palabras a generar.  
+        dispersion (int): Rango de variación en la longitud de las palabras.  
+    
+    Returns:  
+        str: Texto generado que consiste en la cantidad específica de palabras.  
     """  
-    test_cases = []  
+    caso = []  
+    current_length = 0  
+    
+    while current_length < target_length:  
+        # Calcular una longitud de palabra aleatoria basada en la longitud promedio y dispersión  
+        adjusted_length = word_length + randint(-dispersion, dispersion)  
+        # Asegurarse de que la longitud de la palabra es válida  
+        adjusted_length = max(1, adjusted_length)  # Prevenir valores negativos o cero  
+        
+        if adjusted_length in dictionary and dictionary[adjusted_length]:  # Verifique si hay palabras  
+            palabra = choice(list(dictionary[adjusted_length]))  # Elegir una palabra al azar  
+            caso.append(palabra)  # Agregar la palabra al texto  
+            current_length += len(palabra)  # Incrementar la longitud actual  
 
-    for _ in range(num_cases):  
-        length = randrange(1, 10)  # Longitud de palabras aleatorias entre 1 y 10  
-        caso = ''  
-        while length > 0:  
-            # Elige una longitud aleatoria para la próxima palabra  
-            palabra_length = choice(list(dictionary.keys()))  
-            if dictionary[palabra_length]:  # Asegurarse que hay palabras de esa longitud  
-                palabra = choice(list(dictionary[palabra_length]))  # Elegir una palabra del set  
-                caso += palabra  
-            
-                length -= palabra_length  # Reducir longitud restante  
+        # Verificar si superamos la longitud deseada  
+        if current_length > target_length:  
+            caso = caso[:-1]  # Quitar la última palabra que excede la longitud  
+            break  
 
-                if alter and randrange(2) == 0:  # Agregar palabra alterada con cierta probabilidad  
-                    palabra_alterada = palabra + choice(['x', 'y', 'z'])  # Alterar añadiendo letras  
-                    caso += palabra_alterada  
-                    length -= 1  # Reducir longitud restante para la palabra alterada  
-        test_cases.append(caso)  
+    # Unir las palabras en un solo texto  
+    return ''.join(caso) if current_length == target_length else ''  # Asegurar longitud exacta  
 
-    return test_cases  
-
-def _time_run(algorithm, *args):  
-    start = time.time()  
-    algorithm(*args)  
-    return time.time() - start  
-
-def time_algorithm(algorithm, test_cases, get_args):  
-    futures = {}  
-    total_times = {len(tc): 0 for tc in test_cases}  # Uso de longitud como clave  
-
-    # Usa un ProcessPoolExecutor para ejecutar las mediciones en paralelo  
-    with ProcessPoolExecutor(MAX_WORKERS) as p:  
-        for case in test_cases:  
-            for _ in range(RUNS_PER_SIZE):  
-                futures[p.submit(_time_run, algorithm, *get_args(case))] = case  
-
-        for f in as_completed(futures):  
-            result = f.result()  
-            case = futures[f]  
-            total_times[len(case)] += result  
-
-    return {s: t / RUNS_PER_SIZE for s, t in total_times.items()}  
+# Definición de los parámetros de longitud de texto  
+WORD_LENGTH = 5  
+DISPERSION = 2   
+diccionario = cargar_diccionario_pickle(RUTA_DICT)  # Cargar el diccionario
 
 # Main: Generar datos y medir tiempos  
-num_cases = 100   # número de casos de prueba
-test_cases = generate_test_cases(num_cases, diccionario, alter=False)  
-print(test_cases)
+TARGET_LENGTHS = np.linspace(1, 5000, 1000).astype(int)  # Rangos de longitud de texto  
 
-# Ahora medimos el tiempo usando los casos generados  
-times = time_algorithm(word_break, test_cases, lambda case: (case, diccionario, excepciones))  
+# Función de generación para usar en time_algorithm  
+def f(size):  
+    return generate_text(size, diccionario, WORD_LENGTH, DISPERSION)
 
+texto = generate_text(5000, diccionario, WORD_LENGTH, DISPERSION)
+
+# Medimos el tiempo usando los casos generados  
+times = time_algorithm(word_break, TARGET_LENGTHS, lambda s: (f(s), diccionario))
+
+m = len(diccionario.keys())  # Número de longitudes en el diccionario
+sizes = list(times.keys())  # Tamaños de texto generados
 # Ajuste por cuadrados mínimos para O(n * m)  
-sizes = list(times.keys())  
-A = np.array([[n, 1] for n in sizes])  
-b = np.array([times[n] for n in sizes])  
+A = np.array([[n * m, 1] for n in sizes])  # Ajuste para O(n * m)  
+b = np.array([times[size] for size in sizes])  # Tiempos medidos  
 
 # Resolviendo el sistema de ecuaciones Ax = b  
 AtA = np.dot(A.T, A)  
@@ -93,11 +88,11 @@ print(f"Error cuadrático total: {error}")
 
 # Graficar resultados  
 plt.figure(figsize=(10, 6))  
-plt.scatter(sizes, list(times.values()), label='Mediciones', color='blue')  
-plt.plot(sizes, c[0] * np.array(sizes) + c[1], 'r--', label='Ajuste $O(n \cdot m)$')  
-plt.xlabel('Tamaño del texto')  
+plt.plot(sizes, list(times.values()), label='Mediciones', color='blue', linewidth=2)  
+plt.plot(sizes, c[0] * np.array(sizes) * m + c[1], 'r--', label='Ajuste $O(n \cdot m)$')  # Asegúrate de incluir m aquí  
+plt.xlabel('Tamaño del texto (n)')  
 plt.ylabel('Tiempo de ejecución (s)')  
 plt.title('Análisis de complejidad del algoritmo word_break')  
 plt.legend()  
 plt.grid()  
-plt.show()
+plt.show()  
