@@ -11,7 +11,7 @@ SEED = 0 # Semilla para la generación de texto
 MIN_TEXT_SIZE = 10  # Tamaño mínimo del texto a generar
 MAX_TEXT_SIZE = 10000  # Tamaño del texto a generar
 N_SAMPLES = 100  # Número de muestras a generar
-RUTA_DICT = "dict/0_palabras_todas.pkl"  # Ruta al diccionario
+RUTA_DICT = "dict/grande.pkl"  # Ruta al diccionario
 WORD_LENGTH = 5  # Longitud promedio de las palabras a generar
 DISPERSION = 2 # Dispersión de la longitud de las palabras
 # ------------------------------------------------------------------ #

@@ -1,6 +1,7 @@
 from random import choice, randint
 
-def generate_text(target_length, dictionary, word_length, dispersion=0):  
+def generate_text(target_length, dictionary, word_length, dispersion=0):
+    palabras = {length: list(words) for length, words in dictionary.items()}
     caso = []
     current_length = 0
     
@@ -10,8 +11,8 @@ def generate_text(target_length, dictionary, word_length, dispersion=0):
         # Asegurarse de que la longitud de la palabra es válida  
         adjusted_length = max(1, adjusted_length)  # Prevenir valores negativos o cero  
         
-        if adjusted_length in dictionary and dictionary[adjusted_length]:
-            palabra = choice(list(dictionary[adjusted_length]))  # Elegir una palabra al azar  
+        if adjusted_length in palabras and palabras[adjusted_length]:
+            palabra = choice(palabras[adjusted_length]) # Elegir una palabra aleatoria 
             caso.append(palabra)
             current_length += len(palabra)
 
