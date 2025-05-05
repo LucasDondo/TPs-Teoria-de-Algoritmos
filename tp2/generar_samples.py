@@ -1,9 +1,6 @@
-from random import seed, choice, randint
-
-SEED = 11001
+from random import choice, randint
 
 def generate_text(target_length, dictionary, word_length, dispersion=0):  
-    seed(SEED)
     caso = []
     current_length = 0
     
@@ -18,10 +15,8 @@ def generate_text(target_length, dictionary, word_length, dispersion=0):
             caso.append(palabra)
             current_length += len(palabra)
 
-        # Verificar si superamos la longitud deseada  
         if current_length > target_length:  
             caso = caso[:-1]  # Quitar la última palabra que excede la longitud  
             break  
 
-    # Unir las palabras en un solo texto  
     return ''.join(caso)
