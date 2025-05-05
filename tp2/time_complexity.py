@@ -47,7 +47,8 @@ print(f"Error cuadrático total: {error}")
 # Graficar resultados
 plt.figure(figsize=(10, 6))
 plt.plot(n, list(times.values()), label='Mediciones', color='blue', linewidth=2)
-plt.plot(n, c[0] * np.array(n) * m + c[1], 'r--', label='Ajuste $O(n \cdot m)$')
+plt.ylim(0, max(0.1, max(times.values())))  # Ajustar el límite superior del eje y
+plt.plot(n, c[0] * np.array(n) * m + c[1], 'r--', label='Ajuste $O(n \\cdot m)$')
 plt.xlabel('Tamaño del texto (n)')
 plt.ylabel('Tiempo de ejecución (s)')
 plt.title('Análisis de complejidad del algoritmo word_break')
