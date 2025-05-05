@@ -18,7 +18,7 @@ def p(word):
             return 0
 
 
-def dp(txt, dic):
+def word_break(txt, dic):
     sorted_word_lengths = sorted(dic.keys(), reverse=True)
     n = len(txt)
 
@@ -71,7 +71,7 @@ def procesar_archivo(input_file, dic):
             if not txt:  # Línea vacía
                 print(f"No es un mensaje")
                 continue
-            ok, segmentacion = dp(txt, dic)
+            ok, segmentacion = word_break(txt, dic)
             if ok:
                 print(SEPARADOR.join(segmentacion))
             else:
@@ -92,7 +92,6 @@ if __name__ == "__main__":
 
     # 2. Cargar diccionario desde archivo
     dic = cargar_diccionario_pickle(RUTA_DICT)
-    excepciones = {"a", "y", "o"}  # Las más frecuentes de una letra.
 
     # 3. Procesar el archivo de entrada
     procesar_archivo(file, dic)
