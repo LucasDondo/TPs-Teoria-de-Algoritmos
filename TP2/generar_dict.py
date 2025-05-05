@@ -4,23 +4,6 @@ from collections import defaultdict
 import sys
 from utils import cargar_diccionario_txt
 
-PALABRAS_FRECUENTES = {
-    "a",
-    "y",
-    "o",
-    "e",
-    "el",
-    "la",
-    "los",
-    "las",
-    "un",
-    "una",
-    "unos",
-    "unas",
-    "al",
-    "del",
-}
-
 
 def guardar_diccionario_pickle(dic, ruta):
     by_len = defaultdict(set)
