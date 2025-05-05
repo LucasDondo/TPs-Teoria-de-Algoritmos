@@ -1,6 +1,7 @@
 from utils import cargar_diccionario_pickle, PALABRAS_FRECUENTES
 
-def chequeo_basico(dic):  
+
+def chequeo_basico(dic):
     must = PALABRAS_FRECUENTES
     faltan = set()
     for w in must:
@@ -11,8 +12,7 @@ def chequeo_basico(dic):
     else:
         print("Chequeo básico: OK")
 
-if __name__ == "__main__":  
-    # Cargar diccionario desde archivo de texto  
+
+if __name__ == "__main__":
     diccionario = cargar_diccionario_pickle("dict.pkl")
-    # Realizar chequeo básico
     chequeo_basico(diccionario)

@@ -1,6 +1,5 @@
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import time
-import os
 
 # Este parámetro controla cuantas veces se ejecuta el algoritmo para cada
 # tamaño. Esto es conveniente para reducir el error estadístico en la medición
@@ -23,8 +22,8 @@ def time_algorithm(algorithm, sizes, get_args):
     futures = {}
     total_times = {i: 0 for i in sizes}
 
-    # Usa un ProcessPoolExecutor para ejecutar las mediciones en paralelo
-    # (el ThreadPoolExecutor no sirve por el GIL de Python)
+    # Usa `ProcessPoolExecutor` para ejecutar las mediciones en paralelo
+    # (`ThreadPoolExecutor` no sirve por el GIL de Python)
     with ProcessPoolExecutor(MAX_WORKERS) as p:
         for i in sizes:
             for _ in range(RUNS_PER_SIZE):
