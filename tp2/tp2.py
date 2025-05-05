@@ -38,26 +38,26 @@ def word_break(texto, dict):
     largos = sorted(dict.keys(), reverse=True)  
     n = len(texto)
 
-    # dp[i] = min(dp[i], dp[i-L] + penalizacion[i-L:i])
-    dp = [inf for _ in range(n + 1)]  
-    dp[0] = 0  # Estado base  
+    # opt[i] = min(opt[i], opt[i-l] + penalizacion[i-l:i])
+    opt = [inf for _ in range(n + 1)]  
+    opt[0] = 0  # Estado base  
 
-    # Construcción de la tabla dp  
+    # Construcción de la tabla opt  
     for i in range(1, n + 1):
-        for L in largos:  
-            if L > i:  
+        for l in largos:  
+            if l > i:  
                 continue
-            sub = texto[i-L:i]  
-            if sub in dict[L]:  
+            sub = texto[i-l:i]  
+            if sub in dict[l]:  
                 penal = coste_palabra(sub)  
-                dp[i] = min(dp[i], dp[i-L] + penal)
+                opt[i] = min(opt[i], opt[i-l] + penal)
 
     # Evaluar si hay solución  
-    if dp[n] == inf:  
+    if opt[n] == inf:  
         return False, []
 
     # Llamar a la función de reconstrucción  
-    palabras = reconstruir_solucion(dp, texto, dict, largos)  
+    palabras = reconstruir_solucion(opt, texto, dict, largos)  
     
     return True, palabras  
 
@@ -65,20 +65,20 @@ def word_break(texto, dict):
 # ------------------------------------------------------------------ #
 # Reconstruir solución
 # ------------------------------------------------------------------ #
-def reconstruir_solucion(dp, texto, dict, largos):  
+def reconstruir_solucion(opt, texto, dict, largos):  
     palabras = []  
     i = len(texto)  
 
     while i > 0:  
-        for L in largos:  
-            if L > i:  
+        for l in largos:  
+            if l > i:  
                 continue  
-            sub = texto[i-L:i]
-            if sub in dict[L]:
+            sub = texto[i-l:i]
+            if sub in dict[l]:
                 penal = coste_palabra(sub)  
-                if dp[i] == dp[i-L] + penal:  
+                if opt[i] == opt[i-l] + penal:  
                     palabras.append(sub)  
-                    i -= L  
+                    i -= l  
                     break
         else:
             # No se encontró una palabra válida  
