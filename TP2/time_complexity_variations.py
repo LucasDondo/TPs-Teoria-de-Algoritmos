@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from time_complexity_util import time_algorithm
 import numpy as np
 from random import seed
-from tp2 import dp
+from tp2 import word_break
 from utils import cargar_diccionario_pickle
 from generar_samples import generate_text
 
@@ -36,7 +36,7 @@ for WORD_LENGTH in WORD_LENGTHS:
             return generate_text(size, diccionario, WORD_LENGTH, DISPERSION)
 
         # Medimos el tiempo usando los casos generados
-        times = time_algorithm(dp, text_lengths, lambda s: (text(s), diccionario))
+        times = time_algorithm(word_break, text_lengths, lambda s: (text(s), diccionario))
 
         # Almacenar los tiempos para esta combinación
         results[(WORD_LENGTH, DISPERSION)] = times
@@ -92,7 +92,7 @@ plt.ylim(
 plt.xlabel("Tamaño del texto (n)")
 plt.ylabel("Tiempo de ejecución (s)")
 plt.title(
-    f"Análisis de complejidad del algoritmo de programación dinámica,\n"
+    f"Análisis de complejidad del algoritmo word_break,\n"
     "variando Longitud Promedio de Palabra (WL) y Dispersión"
 )
 plt.legend(title="Mediciones")

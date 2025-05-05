@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from time_complexity_util import time_algorithm
 import numpy as np
 from random import seed
-from tp2 import dp
+from tp2 import word_break
 from utils import cargar_diccionario_pickle
 from generar_samples import generate_text
 
@@ -31,7 +31,7 @@ def text(size):
 
 
 # Medimos el tiempo usando los casos generados
-times = time_algorithm(dp, text_lengths, lambda s: (text(s), diccionario))
+times = time_algorithm(word_break, text_lengths, lambda s: (text(s), diccionario))
 
 n = list(times.keys())  # Tamaños de texto generados
 m = len(diccionario.keys())  # Número de longitudes en el diccionario
@@ -55,7 +55,7 @@ plt.ylim(0, max(0.1, max(times.values())))  # Ajustar el límite superior del ej
 plt.plot(n, c[0] * np.array(n) * m + c[1], "r--", label="Ajuste $O(n \\cdot m)$")
 plt.xlabel("Tamaño del texto (n)")
 plt.ylabel("Tiempo de ejecución (s)")
-plt.title("Análisis de complejidad del algoritmo de programación dinámica")
+plt.title("Análisis de complejidad del algoritmo word_break")
 plt.legend()
 plt.grid()
 plt.show()

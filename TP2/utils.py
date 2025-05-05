@@ -4,11 +4,11 @@ from pathlib import Path
 
 
 # Lee diccionario .txt una palabra por línea.
-def cargar_diccionario_txt(ruta, minus):
+def cargar_diccionario_txt(ruta):
     ruta = Path(ruta).expanduser()
     with ruta.open(encoding="utf8") as f:
         diccionario = {
-            l.strip().lower() if minus else l.strip() for l in f if l.strip()
+            l.strip().lower() for l in f if l.strip()
         }
         return diccionario
 
