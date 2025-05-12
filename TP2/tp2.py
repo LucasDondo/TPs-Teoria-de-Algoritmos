@@ -1,9 +1,7 @@
+from utils import get_words_by_len
 from math import inf
-from pathlib import Path
-from utils import cargar_diccionario_pickle
 import sys
 
-RUTA_DICT = "dicts/0_palabras_todas.pkl"
 SEPARADOR = " | "
 
 
@@ -64,34 +62,16 @@ def reconstruir_solucion(opt, texto, dic, largos):
     return palabras
 
 
-def procesar_archivo(input_file, dic):
-    with Path(input_file).open(encoding="utf8") as f:
-        for linea in f:
-            txt = "".join(ch for ch in linea if not ch.isspace()).lower()  # Normalizar
-            if not txt:  # Línea vacía
-                print(f"No es un mensaje")
-                continue
-            ok, segmentacion = word_break(txt, dic)
-            if ok:
-                print(SEPARADOR.join(segmentacion))
-            else:
-                print(f"No es un mensaje")
-
-
 if __name__ == "__main__":
-    # 0. Comprobar argumentos
     if len(sys.argv) != 2:
-        print("Uso: `python3 tp2.py <ruta_archivo>`")
+        print("Uso: `python3 tp2.py dicts/words.txt < cadenas_a_descifrar.txt`")
         sys.exit(1)
 
-    # 1. Comprobar existencia del archivo
-    file = Path(sys.argv[1])
-    if not file.is_file():
-        print(f"{file} no existe")
-        sys.exit(1)
+    words_by_len = get_words_by_len(sys.argv[1])
 
-    # 2. Cargar diccionario desde archivo
-    dic = cargar_diccionario_pickle(RUTA_DICT)
-
-    # 3. Procesar el archivo de entrada
-    procesar_archivo(file, dic)
+    for l in sys.stdin:
+        ok, message = word_break(l.strip(), words_by_len)
+        if ok:
+            print(SEPARADOR.join(message))
+        else:
+            print(f"No es un mensaje")

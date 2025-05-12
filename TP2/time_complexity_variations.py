@@ -1,17 +1,16 @@
-import matplotlib.pyplot as plt
 from time_complexity_util import time_algorithm
-import numpy as np
-from random import seed
-from tp2 import word_break
-from utils import cargar_diccionario_pickle
 from generar_samples import generate_text
+from utils import get_words_by_len
+import matplotlib.pyplot as plt
+from tp2 import word_break
+from random import seed
+import numpy as np
 
 # ------------------------- CONFIG --------------------------------- #
 SEED = 0  # Semilla para la generación de texto
 MIN_TEXT_SIZE = 10  # Tamaño mínimo del texto a generar
 MAX_TEXT_SIZE = 10000  # Tamaño máximo del texto a generar
 N_SAMPLES = 100  # Número de muestras a generar
-RUTA_DICT = "dicts/grande.pkl"  # Ruta al diccionario
 WORD_LENGTHS = [5]  # Variabilidad de longitudes promedio de palabras
 DISPERSIONS = [0, 1, 2, 4]  # Variabilidad de dispersión de la longitud de palabras
 # ------------------------------------------------------------------ #
@@ -19,7 +18,7 @@ DISPERSIONS = [0, 1, 2, 4]  # Variabilidad de dispersión de la longitud de pala
 seed(SEED)
 
 # Cargar diccionario
-diccionario = cargar_diccionario_pickle(RUTA_DICT)
+diccionario = get_words_by_len("dicts/grande.txt")
 text_lengths = np.linspace(
     MIN_TEXT_SIZE, MAX_TEXT_SIZE, N_SAMPLES, dtype=int
 )  # Generar tamaños de texto
@@ -36,7 +35,9 @@ for WORD_LENGTH in WORD_LENGTHS:
             return generate_text(size, diccionario, WORD_LENGTH, DISPERSION)
 
         # Medimos el tiempo usando los casos generados
-        times = time_algorithm(word_break, text_lengths, lambda s: (text(s), diccionario))
+        times = time_algorithm(
+            word_break, text_lengths, lambda s: (text(s), diccionario)
+        )
 
         # Almacenar los tiempos para esta combinación
         results[(WORD_LENGTH, DISPERSION)] = times
