@@ -3,7 +3,7 @@ from time_complexity_util import time_algorithm
 import numpy as np
 from random import seed
 from tp2 import word_break
-from utils import cargar_diccionario_pickle
+from utils import get_words_by_len
 from generar_samples import generate_text
 
 # ------------------------- CONFIG --------------------------------- #
@@ -11,7 +11,7 @@ SEED = 0  # Semilla para la generación de texto
 MIN_TEXT_SIZE = 10  # Tamaño mínimo del texto a generar
 MAX_TEXT_SIZE = 10000  # Tamaño del texto a generar
 N_SAMPLES = 100  # Número de muestras a generar
-RUTA_DICT = "dicts/grande.pkl"  # Ruta al diccionario
+RUTA_DICT = "dicts/grande.txt"  # Ruta al diccionario
 WORD_LENGTH = 5  # Longitud promedio de las palabras a generar
 DISPERSION = 2  # Dispersión de la longitud de las palabras
 # ------------------------------------------------------------------ #
@@ -19,7 +19,7 @@ DISPERSION = 2  # Dispersión de la longitud de las palabras
 seed(SEED)
 
 # Main: Generar datos y medir tiempos
-diccionario = cargar_diccionario_pickle(RUTA_DICT)
+diccionario = get_words_by_len(RUTA_DICT)
 text_lengths = np.linspace(
     MIN_TEXT_SIZE, MAX_TEXT_SIZE, N_SAMPLES, dtype=int
 )  # Generar tamaños de texto

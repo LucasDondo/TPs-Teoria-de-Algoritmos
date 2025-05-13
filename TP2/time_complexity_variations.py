@@ -11,6 +11,7 @@ SEED = 0  # Semilla para la generación de texto
 MIN_TEXT_SIZE = 10  # Tamaño mínimo del texto a generar
 MAX_TEXT_SIZE = 10000  # Tamaño máximo del texto a generar
 N_SAMPLES = 100  # Número de muestras a generar
+RUTA_DICT = "dicts/grande.txt"  # Ruta al diccionario
 WORD_LENGTHS = [5]  # Variabilidad de longitudes promedio de palabras
 DISPERSIONS = [0, 1, 2, 4]  # Variabilidad de dispersión de la longitud de palabras
 # ------------------------------------------------------------------ #
@@ -18,7 +19,7 @@ DISPERSIONS = [0, 1, 2, 4]  # Variabilidad de dispersión de la longitud de pala
 seed(SEED)
 
 # Cargar diccionario
-diccionario = get_words_by_len("dicts/grande.txt")
+diccionario = get_words_by_len(RUTA_DICT)
 text_lengths = np.linspace(
     MIN_TEXT_SIZE, MAX_TEXT_SIZE, N_SAMPLES, dtype=int
 )  # Generar tamaños de texto
