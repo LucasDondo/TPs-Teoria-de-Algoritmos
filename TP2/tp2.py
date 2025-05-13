@@ -1,6 +1,7 @@
 from utils import get_words_by_len
 from math import inf
 import sys
+import os
 
 SEPARADOR = " | "
 
@@ -64,10 +65,18 @@ def reconstruir_solucion(opt, texto, dic, largos):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Uso: `python3 tp2.py dicts/words.txt < cadenas_a_descifrar.txt`")
+        print("Uso: `python3 tp2.py listado_de_palabras.txt < cadenas_a_descifrar.txt`")
+        sys.exit(1)
+
+    if not os.path.isfile(sys.argv[1]):
+        print(f"El archivo {sys.argv[1]} no existe.")
         sys.exit(1)
 
     words_by_len = get_words_by_len(sys.argv[1])
+
+    if sys.stdin.isatty():
+        print("No se ha recibido un archivo de entrada para descifrar.")
+        sys.exit(1)
 
     for l in sys.stdin:
         ok, message = word_break(l.strip(), words_by_len)
