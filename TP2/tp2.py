@@ -3,7 +3,7 @@ from math import inf
 import sys
 import os
 
-SEPARADOR = " | "
+SEPARADOR = " "
 
 
 # Penalización de la palabra.
