@@ -1,4 +1,4 @@
-from utils import get_words_by_len
+from utils import get_words_by_len, get_txt_lines_from_stdin
 from math import inf
 import sys
 import os
@@ -57,7 +57,7 @@ def reconstruir_solucion(opt, texto, dic, largos):
                     break
         else:
 
-            return False, []  # Si no se encontró una palabra válida.
+            return [] # No se encontró una palabra válida
 
     palabras.reverse()
     return palabras
@@ -78,8 +78,10 @@ if __name__ == "__main__":
         print("No se ha recibido un archivo de entrada para descifrar.")
         sys.exit(1)
 
-    for l in sys.stdin:
-        ok, message = word_break(l.strip(), words_by_len)
+    txt_lines = get_txt_lines_from_stdin(sys.stdin)
+
+    for line in txt_lines:
+        ok, message = word_break(line, words_by_len)
         if ok:
             print(SEPARADOR.join(message))
         else:
