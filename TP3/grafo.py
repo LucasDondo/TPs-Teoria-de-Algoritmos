@@ -1,68 +1,80 @@
-PESO_PREDETERMINADO = 1
-
-
 class Grafo:
-    """Una representación de un grafo con diccionarios de diccionarios."""
+	def __init__(self, es_dirigido = False, vertices_init = []):
+		self.vertices = {}
+		for v in vertices_init:
+			self.vertices[v] = {}
+		self.es_dirigido = es_dirigido
 
-    def __init__(self, vertices=None, dirigido=False, pesado=False):
-        """Inicialización de atributos principales."""
-        self.vertices = {}
-        self.tipos = {}
-        self.grados = {}
-        self.dirigido = dirigido
-        self.pesado = pesado
+	def __contains__(self, v):
+		return v in self.vertices
 
-        if vertices:
-            for v in vertices:
-                self.agregar_vertice(v)
+	def __len__(self):
+		return len(self.vertices)
 
-    def agregar_vertice(self, v, tipo):
-        """Agrega el vértice `v` al grafo `self`."""
-        self.vertices[v] = {}
-        self.tipos[v] = tipo
-        self.grados[v] = 0
+	def __iter__(self):
+		return iter(self.vertices)
 
-    def obtener_tipo(self, v):
-        if v not in self.vertices or v not in self.tipos:
-            return
+	def agregar_vertice(self, v):
+		if v in self:
+			raise ValueError("Ya hay un vertice " + str(v) + " en el grafo")
+		self.vertices[v] = {}
 
-        return self.tipos[v]
+	def _validar_vertice(self, v):
+		if v not in self:
+			raise ValueError("No hay un vertice " + str(v) + " en el grafo")
 
-    def obtener_grado(self, v):
-        if v not in self.vertices or v not in self.grados:
-            return
+	def _validar_vertices(self, v, w):
+		self._validar_vertice(v)
+		self._validar_vertice(w)
 
-        return self.grados[v]
+	def borrar_vertice(self, v):
+		self._validar_vertice(v)
+		for w in self:
+			if v in self.vertices[w]:
+				del self.vertices[w][v]
+		del self.vertices[v]
 
-    def agregar_arista(self, v, w, peso=PESO_PREDETERMINADO):
-        """Agrega la arista de peso `peso` entre `v` y `w`."""
-        # Por si mandan algún peso como argumento pero el grafo es no pesado.
-        if not self.pesado:
-            peso = PESO_PREDETERMINADO
+	def agregar_arista(self, v, w, peso = 1):
+		self._validar_vertices(v, w)
+		if self.estan_unidos(v, w):
+			raise ValueError("El vertice " + str(v) + " ya tiene como adyacente al vertice " + str(w))
+		
+		self.vertices[v][w] = peso
+		if not self.es_dirigido:
+			self.vertices[w][v] = peso
 
-        self.vertices[v][w] = peso
-        self.grados[v] += 1
-        if not self.dirigido:
-            self.vertices[w][v] = peso
-            self.grados[w] += 1
+	def borrar_arista(self, v, w):
+		self._validar_vertices(v, w)
+		if not self.estan_unidos(v, w):
+			raise ValueError("El vertice " + str(v) + " no tiene como adyacente al vertice " + str(w))
 
-    def peso_arista(self, v, w):
-        """Devuelve el peso de la arista que va de `v` a `w`."""
-        if not self.pesado:
-            return None
-        return self.vertices[v][w]
+		del self.vertices[v][w]
+		if not self.es_dirigido:
+			del self.vertices[w][v]
 
-    def estan_unidos(self, v, w):
-        """Devuelve `True` o `False` según si `w` es adyacente a `v` o no."""
-        if v not in self.vertices or w not in self.vertices:
-            return False
+	def estan_unidos(self, v, w):
+		return w in self.vertices[v]
 
-        return w in self.vertices[v]
+	def peso_arista(self, v, w):
+		if not self.estan_unidos(v, w):
+			raise ValueError("El vertice " + str(v) + " no tiene como adyacente al vertice " + str(w))
+		return self.vertices[v][w]
 
-    def adyacentes(self, v):
-        """Devuelve una lista/dict_keys de los adyacentes a `v`."""
-        return self.vertices[v].keys()
+	def obtener_vertices(self):
+		return list(self.vertices.keys())
 
-    def obtener_vertices(self):
-        """Devuelve una lista/dict_keys con los vértices del grafo."""
-        return self.vertices.keys()
+	def vertice_aleatorio(self):
+		return self.obtener_vertices()[0]
+
+	def adyacentes(self, v):
+		self._validar_vertice(v)
+		return list(self.vertices[v].keys())
+
+	def __str__(self):
+		cad = ""
+		for v in self:
+			cad += v
+			for w in self.adyacentes(v):
+				cad += " -> " + w 
+			cad += "\n"
+		return cad
