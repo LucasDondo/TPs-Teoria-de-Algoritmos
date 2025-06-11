@@ -1,7 +1,10 @@
+from grafo import Grafo
+from collections import deque
+
 # Dado un grafo no dirigido y no pesado, un número entero  k  y un valor C, ¿es posible separar los vértices en a lo sumo  k grupos/clusters disjuntos, de tal forma que todo vértice pertenezca a un cluster, y que la distancia máxima dentro de cada cluster sea a lo sumo C?
 
 
-def verificador_clustering_bajo_diam(grafo, k, C, clusters_solucion):
+def verificador_clustering_bajo_diam(grafo: Grafo, k, C, clusters_solucion):
     if len(clusters_solucion) > k:  # a lo sumo k
         return False
 
