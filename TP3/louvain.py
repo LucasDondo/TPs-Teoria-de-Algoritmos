@@ -64,11 +64,19 @@ def get_singleton_clusters(g: Grafo):
     return [{v} for v in g]
 
 
-# Doesn't support weighted graphs (yet?).
+def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster):
+    if not new_g.estan_unidos(v_cluster, w_cluster):
+        new_g.agregar_arista(v_cluster, w_cluster, 1)
+    else:
+        prev_weight = new_g.peso_arista(v_cluster, w_cluster)
+        new_g.borrar_arista(v_cluster, w_cluster)
+        new_g.agregar_arista(v_cluster, w_cluster, prev_weight + 1)
+
+
 def get_aggregated_g(g: Grafo, clusters):
     new_g = Grafo()
     for cluster in clusters:
-        new_g.agregar_vertice(cluster)
+        new_g.agregar_vertice(frozenset(cluster))
 
     visited = set()
     for v in g:
@@ -81,14 +89,30 @@ def get_aggregated_g(g: Grafo, clusters):
                 w, clusters
             )
             if v_cluster_i != w_cluster_i:
-                v_cluster, w_cluster = (
-                    clusters[v_cluster_i],
-                    clusters[w_cluster_i],
+                add_aggregated_edge(
+                    new_g,
+                    frozenset(clusters[v_cluster_i]),
+                    frozenset(clusters[w_cluster_i]),
                 )
-                if not new_g.estan_unidos(v_cluster, w_cluster):
-                    new_g.agregar_arista(v_cluster, w_cluster)
 
     return new_g
+
+
+def flatten(clusters):
+    for cluster in clusters:
+        changed = True
+        while changed:
+            changed = False
+            flattenize = set()
+            for item in cluster:
+                if type(item) == frozenset:
+                    flattenize.add(item)
+            for item in flattenize:
+                cluster.remove(item)
+                changed = True
+                for sub_item in item:
+                    cluster.add(sub_item)
+    return clusters
 
 
 # Could it's code be simplified?
@@ -100,4 +124,4 @@ def louvain(g: Grafo, k):
             g = get_aggregated_g(g, clusters)
             clusters = get_singleton_clusters(g)
 
-    return clusters
+    return flatten(clusters)

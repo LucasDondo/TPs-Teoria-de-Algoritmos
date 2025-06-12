@@ -1,6 +1,30 @@
 from grafo import Grafo
 
 
+def get_g_weight(g: Grafo):
+    weight, visited = 0, set()
+    for v in g:
+        for w in g.adyacentes(v):
+            if w in visited:
+                continue
+            weight += g.peso_arista(v, w)
+    return weight
+
+
+# Returns the weight of the (existent/unexistent) edge `(v, u)` as if the graph was represented in an adjacency matrix.
+def get_edge_weight(g: Grafo, v, u):
+    if g.estan_unidos(v, u):
+        return g.peso_arista(v, u)
+    return 0
+
+
+def get_v_strength(g: Grafo, v):
+    strength = 0
+    for w in g.adyacentes(v):
+        strength += g.peso_arista(v, w)
+    return strength
+
+
 def kronecker(a, b, clusters):
     for cluster in clusters:
         if a in cluster and b in cluster:
@@ -9,12 +33,13 @@ def kronecker(a, b, clusters):
             return 0
 
 
-# Doesn't support weighted graphs (yet?).
 def get_modularity(g: Grafo, clusters):
-    sum = 0
-    for a in g:
-        for b in g:
+    m, sum = get_g_weight(g), 0
+    for v in g:
+        for u in g:
+
             sum += (
-                1 - (len(g.adyacentes(a)) * len(g.adyacentes(b))) / (2 * len(g))
-            ) * kronecker(a, b, clusters)
-    return sum / (2 * len(g))
+                get_edge_weight(g, v, u)
+                - (get_v_strength(g, v) * get_v_strength(g, u)) / (2 * m)
+            ) * kronecker(v, u, clusters)
+    return sum / (2 * m)
