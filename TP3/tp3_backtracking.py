@@ -4,42 +4,45 @@ from collections import deque
 def clustering_diametro_min(grafo, k):
     vertices = grafo.obtener_vertices()
     vertices.sort(key=lambda v: -len(grafo.adyacentes(v)))
-    # Inicializar mejor con una asignación válida: round-robin
+
+    dist = precomputar_todas_las_distancias(grafo)
+
     mejor = [[] for _ in range(k)]
     for i, v in enumerate(vertices):
         mejor[i % k].append(v)
 
-    diam_mejor = max(distancia_maxima(cluster, grafo) for cluster in mejor)
+    diam_mejor = max(distancia_maxima(cluster, dist) for cluster in mejor)
 
-    mejor = clustering_bt(
-        grafo, vertices, 0, k, mejor, [[] for _ in range(k)], 0, 0, diam_mejor
+    mejor, diametro = clustering_bt(
+        grafo, vertices, 0, k, mejor, [[] for _ in range(k)], 0, 0, diam_mejor, dist
     )
-    diametro = max(distancia_maxima(cluster, grafo) for cluster in mejor)
     return mejor, diametro
 
 
 def clustering_bt(
-    grafo, vertices, i, k, mejor, parcial, usados, diam_parcial, diam_mejor
+    grafo, vertices, i, k, mejor, parcial, usados, diam_parcial, diam_mejor, dist
 ):
     if i == len(vertices):
         if usados < k or hay_cluster_vacio(parcial):
-            return mejor
+            return mejor, diam_mejor
         if diam_parcial < diam_mejor:
-            return [c.copy() for c in parcial]
-        return mejor
+            return [c.copy() for c in parcial], diam_parcial
+        return mejor, diam_mejor
 
     if diam_parcial >= diam_mejor:
-        return mejor
+        return mejor, diam_mejor
 
     v = vertices[i]
-    for j in range(min(usados + 1, k)):  # solo uso clusters hasta el j-ésimo creado
+    posibles_clusters = [i] if i < k else range(min(usados + 1, k))
+
+    for j in posibles_clusters:
         parcial[j].append(v)
         nuevo_usados = usados if j < usados else usados + 1
-        diam_j = distancia_maxima(parcial[j], grafo)
+        diam_j = distancia_maxima(parcial[j], dist)
         nuevo_diam_parcial = max(diam_parcial, diam_j)
 
         if nuevo_diam_parcial < diam_mejor:
-            candidato = clustering_bt(
+            candidato, diam_candidato = clustering_bt(
                 grafo,
                 vertices,
                 i + 1,
@@ -49,16 +52,14 @@ def clustering_bt(
                 nuevo_usados,
                 nuevo_diam_parcial,
                 diam_mejor,
-            )
-            diam_candidato = max(
-                distancia_maxima(cluster, grafo) for cluster in candidato
+                dist,
             )
             if diam_candidato < diam_mejor:
                 mejor = candidato
                 diam_mejor = diam_candidato
 
         parcial[j].pop()
-    return mejor
+    return mejor, diam_mejor
 
 
 def hay_cluster_vacio(clusters):
@@ -81,13 +82,19 @@ def bfs_grafo(grafo, origen):
     return distancias
 
 
-def distancia_maxima(cluster, grafo):
+def precomputar_todas_las_distancias(grafo):
+    dist = {}
+    for v in grafo.obtener_vertices():
+        dist[v] = bfs_grafo(grafo, v)
+    return dist
+
+
+def distancia_maxima(cluster, dist):
     max_dist = 0
-    for v in cluster:
-        distancias = bfs_grafo(grafo, v)
-        for w in cluster:
-            if v != w:
-                if w not in distancias:
-                    return float("inf")
-                max_dist = max(max_dist, distancias[w])
+    for i in range(len(cluster)):
+        for j in range(i + 1, len(cluster)):
+            v, w = cluster[i], cluster[j]
+            if w not in dist[v]:
+                return float("inf")
+            max_dist = max(max_dist, dist[v][w])
     return max_dist
