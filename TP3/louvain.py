@@ -1,67 +1,65 @@
-import copy
 from grafo import Grafo
-from utils import get_modularity
+from utils import get_modularity, get_v_strength
 
 
-def get_cluster_i(v, clusters):
-    for i in range(len(clusters)):
-        if v in clusters[i]:
-            return i
+# Move `v` to `w`'s cluster.
+def move_v(v, w, clusters, cluster_of):
+    cluster_of[v].remove(v)
+    if not cluster_of[v]:  # If empty:
+        clusters.remove(cluster_of[v])
+
+    cluster_of[v] = cluster_of[w]
+    cluster_of[w].add(v)
 
 
-def remove(v, cluster_i, clusters):
-    clusters[cluster_i].discard(v)
-    if not clusters[cluster_i]:
-        clusters.pop(cluster_i)
-    return clusters
-
-
-def get_best_alt(g: Grafo, v, clusters, curr_mod):
-    # `get_cluster_i` is called before the call to this function. Might consider receiving the value by arg.
-    curr_v_cluster_i = get_cluster_i(v, clusters)
-    clusters = remove(v, curr_v_cluster_i, clusters)
-
-    best_mod, best_v_cluster_i = curr_mod, curr_v_cluster_i
-    checked_clusters_i = {curr_v_cluster_i}
+def improve_v(g: Grafo, v, clusters, cluster_of):
+    best_mod, best_cluster_is_of = get_modularity(g, clusters), v
+    og_v_cluster = cluster_of[v]
+    checked_clusters = [cluster_of[v]]  # Can I check this in a more efficient way?
     for w in g.adyacentes(v):
-        w_cluster_i = get_cluster_i(w, clusters)
-        if w_cluster_i in checked_clusters_i:
+        if cluster_of[w] in checked_clusters:
             continue
-        checked_clusters_i.add(w_cluster_i)
+        checked_clusters.append(cluster_of[w])
 
-        clusters[w_cluster_i].add(v)
+        move_v(v, w, clusters, cluster_of)
         alt_mod = get_modularity(g, clusters)
-        if alt_mod > best_mod:
+        if best_mod < alt_mod:
             best_mod = alt_mod
-            best_v_cluster_i = w_cluster_i
-        clusters[w_cluster_i].remove(v)
+            best_cluster_is_of = w
 
-    return curr_v_cluster_i, best_v_cluster_i, best_mod
+    if best_cluster_is_of == v:
+        cluster_of[v].remove(v)
+        if not og_v_cluster:
+            og_v_cluster = set()
+            clusters.append(og_v_cluster)
+        cluster_of[v] = og_v_cluster
+        cluster_of[v].add(v)
+        return False
+    move_v(v, best_cluster_is_of, clusters, cluster_of)
+    return True
 
 
-def move(g: Grafo, clusters, k):
-    prev_mod, curr_mod = -1, get_modularity(g, clusters)
-    while curr_mod > prev_mod:
-        prev_mod = curr_mod
+def improve_vertexes(g: Grafo, clusters, cluster_of, k):
+    improved = True
+    while improved:
+        improved = False
+
         for v in g:
-            if len(clusters[get_cluster_i(v, clusters)]) == 1:
-                if len(clusters) == k:
-                    continue  # Avoid going under `k` clusters.
+            if len(clusters) == k and len(cluster_of[v]) == 1:
+                continue  # Avoid going under `k` clusters.
 
-            curr_cluster_i, alt_cluster_i, alt_mod = get_best_alt(
-                g, v, copy.deepcopy(clusters), curr_mod
-            )
-            # No lo estoy haciendo con el delta… Would this be ok?
-            if curr_mod < alt_mod:
-                clusters = remove(v, curr_cluster_i, clusters)
-                clusters[alt_cluster_i].add(v)
-                curr_mod = alt_mod
-
-    return clusters
+            improved = improve_v(g, v, clusters, cluster_of)
 
 
 def get_singleton_clusters(g: Grafo):
-    return [{v} for v in g]
+    clusters = [{v} for v in g]
+
+    cluster_of = {}
+    for cluster in clusters:
+        for v in cluster:
+            cluster_of[v] = cluster
+
+    return clusters, cluster_of
 
 
 def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster):
@@ -73,7 +71,7 @@ def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster):
         new_g.agregar_arista(v_cluster, w_cluster, prev_weight + 1)
 
 
-def get_aggregated_g(g: Grafo, clusters):
+def get_aggregated_g(g: Grafo, clusters, cluster_of):
     new_g = Grafo()
     for cluster in clusters:
         new_g.agregar_vertice(frozenset(cluster))
@@ -85,14 +83,11 @@ def get_aggregated_g(g: Grafo, clusters):
             if w in visited:
                 continue
 
-            v_cluster_i, w_cluster_i = get_cluster_i(v, clusters), get_cluster_i(
-                w, clusters
-            )
-            if v_cluster_i != w_cluster_i:
+            if cluster_of[v] != cluster_of[w]:
                 add_aggregated_edge(
                     new_g,
-                    frozenset(clusters[v_cluster_i]),
-                    frozenset(clusters[w_cluster_i]),
+                    frozenset(cluster_of[v]),
+                    frozenset(cluster_of[w]),
                 )
 
     return new_g
@@ -116,11 +111,11 @@ def flatten(clusters):
 
 # Could it's code be simplified?
 def louvain(g: Grafo, k):
-    clusters = get_singleton_clusters(g)
+    clusters, cluster_of = get_singleton_clusters(g)
     while len(clusters) > k:
-        clusters = move(g, clusters, k)
+        improve_vertexes(g, clusters, cluster_of, k)
         if len(clusters) > k:
-            g = get_aggregated_g(g, clusters)
-            clusters = get_singleton_clusters(g)
+            g = get_aggregated_g(g, clusters, cluster_of)
+            clusters, cluster_of = get_singleton_clusters(g)
 
     return flatten(clusters)
