@@ -1,5 +1,5 @@
 from grafo import Grafo
-from utils import get_modularity, get_v_strength
+from utils import get_modularity
 
 
 # Move `v` to `w`'s cluster.
@@ -71,10 +71,22 @@ def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster):
         new_g.agregar_arista(v_cluster, w_cluster, prev_weight + 1)
 
 
+def get_cluster_weight(g, cluster):
+    weight = 0
+    for v in cluster:
+        for w in g.adyacentes(v):
+            if w in cluster:
+                weight += g.peso_arista(v, w)  # Or `+= 1`?
+    return weight
+
+
 def get_aggregated_g(g: Grafo, clusters, cluster_of):
     new_g = Grafo()
     for cluster in clusters:
         new_g.agregar_vertice(frozenset(cluster))
+        new_g.agregar_arista(
+            frozenset(cluster), frozenset(cluster), get_cluster_weight(g, cluster)
+        )
 
     visited = set()
     for v in g:
