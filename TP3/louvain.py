@@ -106,18 +106,21 @@ def get_aggregated_g(g: Grafo, clusters, cluster_of):
     return new_g
 
 
-# Unpacks the frozen sets.
+# Unpacks frozen sets.
 def flatten(clusters):
     for cluster in clusters:
-        flattenize = set()
-        for item in cluster:
-            if type(item) == frozenset:
-                flattenize.add(item)
+        items_to_flatten = True
 
-        for item in flattenize:
-            cluster.remove(item)
-            for sub_item in item:
-                cluster.add(sub_item)
+        while items_to_flatten:
+            items_to_flatten = set()
+            for item in cluster:
+                if type(item) == frozenset:
+                    items_to_flatten.add(item)
+
+            for item in items_to_flatten:
+                cluster.remove(item)
+                for sub_item in item:
+                    cluster.add(sub_item)
 
     return clusters
 
