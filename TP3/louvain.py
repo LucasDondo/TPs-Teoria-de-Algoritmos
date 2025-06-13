@@ -62,13 +62,13 @@ def get_singleton_clusters(g: Grafo):
     return clusters, cluster_of
 
 
-def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster):
+def add_aggregated_edge(new_g: Grafo, v_cluster, w_cluster, weight):
     if not new_g.estan_unidos(v_cluster, w_cluster):
         new_g.agregar_arista(v_cluster, w_cluster, 1)
     else:
         prev_weight = new_g.peso_arista(v_cluster, w_cluster)
         new_g.borrar_arista(v_cluster, w_cluster)
-        new_g.agregar_arista(v_cluster, w_cluster, prev_weight + 1)
+        new_g.agregar_arista(v_cluster, w_cluster, prev_weight + weight)  # Or `+= 1`?
 
 
 def get_cluster_weight(g, cluster):
@@ -100,6 +100,7 @@ def get_aggregated_g(g: Grafo, clusters, cluster_of):
                     new_g,
                     frozenset(cluster_of[v]),
                     frozenset(cluster_of[w]),
+                    g.peso_arista(v, w),
                 )
 
     return new_g
