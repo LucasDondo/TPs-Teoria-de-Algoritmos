@@ -12,6 +12,15 @@ def move_v(v, w, clusters, cluster_of):
     cluster_of[w].add(v)
 
 
+def revert(v, og_v_cluster, clusters, cluster_of):
+    cluster_of[v].remove(v)
+    if not og_v_cluster:
+        og_v_cluster = set()
+        clusters.append(og_v_cluster)
+    cluster_of[v] = og_v_cluster
+    cluster_of[v].add(v)
+
+
 def improve_v(g: Grafo, v, clusters, cluster_of):
     best_mod, best_cluster_is_of = get_modularity(g, clusters), v
     og_v_cluster = cluster_of[v]
@@ -28,12 +37,7 @@ def improve_v(g: Grafo, v, clusters, cluster_of):
             best_cluster_is_of = w
 
     if best_cluster_is_of == v:
-        cluster_of[v].remove(v)
-        if not og_v_cluster:
-            og_v_cluster = set()
-            clusters.append(og_v_cluster)
-        cluster_of[v] = og_v_cluster
-        cluster_of[v].add(v)
+        revert(v, og_v_cluster, clusters, cluster_of)
         return False
     move_v(v, best_cluster_is_of, clusters, cluster_of)
     return True
