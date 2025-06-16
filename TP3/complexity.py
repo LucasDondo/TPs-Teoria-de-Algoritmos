@@ -39,7 +39,7 @@ from util import time_algorithm
 
 # -------------- algoritmos a evaluar ---------------------------------
 from tp3_backtracking import clustering_diametro_min as cluster_bt
-from tp3_backtracking       import clustering_diametro_min as cluster_lp
+from tp3_pl import clustering_diametro_maximo_pulp as cluster_lp
 
 # ------------ ajuste ln T = α·n + β·ln n + γ --------------------------
 def ajustar_abc(xs: np.ndarray, ys: np.ndarray) -> Tuple[Callable, float, float, float, float]:
