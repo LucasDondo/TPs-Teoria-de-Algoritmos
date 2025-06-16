@@ -1,7 +1,6 @@
 import sys
-from tp3_backtracking import clustering_diametro_min  # asumimos que tu función está ahí
-from grafo import Grafo  # o el nombre del módulo que estés usando para el grafo
-from parser import leer_grafo
+from tp3_backtracking import clustering_diametro_min
+from utils import leer_grafo
 
 
 def main():
