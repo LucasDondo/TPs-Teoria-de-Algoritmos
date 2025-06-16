@@ -98,3 +98,23 @@ def distancia_maxima(cluster, dist):
                 return float("inf")
             max_dist = max(max_dist, dist[v][w])
     return max_dist
+
+if __name__ == "__main__":
+    import sys
+    from parser import leer_grafo
+
+    if len(sys.argv) < 3:
+        print("Uso: python tp3_backtracking.py <archivo_grafo> <k>")
+        sys.exit(1)
+
+    archivo_grafo = sys.argv[1]
+    k = int(sys.argv[2])
+
+    grafo = leer_grafo(archivo_grafo)
+    print(grafo)
+    clusters, diametro = clustering_diametro_min(grafo, k)
+
+    print(f"Clusters encontrados (k={k}):")
+    for i, cluster in enumerate(clusters):
+        print(f"Cluster {i + 1}: {cluster}")
+    print(f"Diámetro mínimo: {diametro}")
