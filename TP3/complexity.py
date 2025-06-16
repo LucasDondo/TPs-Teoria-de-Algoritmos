@@ -1,179 +1,141 @@
 """
-complexity.py
-=============
-
-Mide los tiempos de:
-
-    • Backtracking            (tp3_backtracking.py)
-    • Programación lineal     (tp3_lineal.py)
-
-y ajusta el promedio global con el modelo teórico completo
-
-        ln T(n) = α·n + β·ln n + γ     ⟹   T(n) = e^γ · e^{α n} · n^β
-
-que corresponde a la complejidad Θ(kⁿ · n²) cuando
-    α ≈ ln k    y    β ≈ 2.
-
-El ajuste se realiza mediante cuadrados mínimos con `numpy.linalg.lstsq`.
-Los parámetros α, β y γ se imprimen y la curva ajustada se
-sobre-impone en el gráfico.
-
-Uso
-----
-    python complexity.py --sets carpets --k 3 --runs 5
+Algoritmos y modelos:
+  • Fuerza bruta        T = C · n^β · kⁿ
+  • Programación lineal T = C · n³
+Cada tupla (k, pin, pout) genera su propia línea y su propio ajuste.
 """
 
 from __future__ import annotations
-import os
-import re
-import argparse
+from pathlib import Path
+import argparse, re
 from collections import defaultdict
-from typing import Callable, Tuple
+from typing import Callable, Dict, Tuple
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# -------------- utilidades de medición -------------------------------
 import util
 from util import time_algorithm
+from parser import leer_grafo
 
-# -------------- algoritmos a evaluar ---------------------------------
-from tp3_backtracking import clustering_diametro_min as cluster_bt
-from tp3_pl import clustering_diametro_maximo_pulp as cluster_lp
+# ─────────────────────────────────────────────────────────────
+# Ajustes
+# ─────────────────────────────────────────────────────────────
+def ajuste_exponencial(n: np.ndarray, t: np.ndarray, k: int):
+    z = n * np.log(k)
+    y = np.log(t) - z
+    β, γ = np.linalg.lstsq(
+        np.column_stack([np.log(n), np.ones_like(n)]), y, rcond=None
+    )[0]
+    fit = lambda x: np.exp(γ + β * np.log(x) + x * np.log(k))
+    ley = f"{np.exp(γ):.2g}·n^{β:.1f}·{k}ⁿ"
+    return fit, ley
 
-# ------------ ajuste ln T = α·n + β·ln n + γ --------------------------
-def ajustar_abc(xs: np.ndarray, ys: np.ndarray) -> Tuple[Callable, float, float, float, float]:
-    """
-    Ajusta ln ys = α·xs + β·ln xs + γ  por mínimos cuadrados.
-    Devuelve:
-        fit_fn(n)     – función ajustada en espacio original
-        α, β, γ       – parámetros
-        rss           – suma de cuadrados de los residuos
-    """
-    mask = (ys > 0) & (xs > 1)       # ln n requiere n > 1
-    xs, ys = xs[mask], ys[mask]
+def ajuste_cubico(n: np.ndarray, t: np.ndarray):
+    lnC = float(np.mean(np.log(t) - 3 * np.log(n)))
+    C   = np.exp(lnC)
+    fit = lambda x: C * x**3
+    ley = f"{C:.2g}·n³"
+    return fit, ley
 
-    X = np.column_stack([xs, np.log(xs), np.ones_like(xs)])
-    ln_y = np.log(ys)
+# ─────────────────────────────────────────────────────────────
+# Carga algoritmos
+# ─────────────────────────────────────────────────────────────
+from tp3_fuerza_bruta import clustering_diametro_min_fuerza_bruta as alg_fb
+from tp3_pl           import clustering_diametro_maximo_pulp      as alg_pl
 
-    θ, *_ = np.linalg.lstsq(X, ln_y, rcond=None)
-    α, β, γ = θ
-    resid = np.sum((ln_y - X @ θ) ** 2)
-
-    fit_fn = lambda n: np.exp(α * n + β * np.log(n) + γ)
-    return fit_fn, float(α), float(β), float(γ), float(resid)
-
-# -------------- lista de algoritmos ----------------------------------
-ALGORITHMS = [
-    ("Backtracking",        cluster_bt),
-    ("Programación lineal", cluster_lp),
+ALGORITHMS: list[Tuple[str, Callable, Callable]] = [
+    ("Fuerza bruta",        alg_fb, ajuste_exponencial),
+    ("Programación lineal", alg_pl, ajuste_cubico),
 ]
 
-# -------------- patrón de nombres de archivo -------------------------
-NAME_RE = re.compile(
-    r"^Graph_n(\d+)_k(\d+)_in([0-9.]+)_out([0-9.]+)_s(\d+)\.csv$", re.I
+# ─────────────────────────────────────────────────────────────
+# Patrón de nombre
+# Graph_n{n}_k{k}_in{pin}_out{pout}_s{seed}.csv
+# ─────────────────────────────────────────────────────────────
+PAT = re.compile(
+    r"Graph_n(\d+)_k(\d+)_in([0-9.]+)_out([0-9.]+)_s(\d+)\.csv", re.I
 )
 
-def parse_name(fname: str):
-    m = NAME_RE.match(fname)
+def meta(fname: str):
+    m = PAT.match(fname)
     if not m:
         return None
     return dict(
-        n=int(m.group(1)),
-        k=int(m.group(2)),
-        p_in=float(m.group(3)),
-        p_out=float(m.group(4)),
-        seed=int(m.group(5)),
+        n   = int(m.group(1)),
+        k   = int(m.group(2)),
+        pin = float(m.group(3)),
+        pout= float(m.group(4)),
     )
 
-# -------------- lectura de aristas -----------------------------------
-from parser import leer_grafo
-def read_edges(path: str):
-    grafo = leer_grafo(path)
-    return grafo
-
-# -------------- medir un archivo -------------------------------------
-def medir_archivo(func, edges, n_graph: int, k_param: int):
-    def get_args(_):
-        return [edges, k_param]
-    tiempos = time_algorithm(func, sizes=[n_graph], get_args=get_args)
-    return tiempos[n_graph]
-
-# =====================================================================
-def main():
+# ─────────────────────────────────────────────────────────────
+def main() -> None:
     pa = argparse.ArgumentParser()
-    pa.add_argument("--sets", required=True, help="Carpeta con .txt")
-    pa.add_argument("--k", type=int, default=3)
-    pa.add_argument("--runs", type=int, default=5)
-    pa.add_argument("--out", default="resultados")
+    pa.add_argument("--sets", required=True, help="carpeta con CSV")
+    pa.add_argument("--runs",type=int, default=3, help="repeticiones")
+    pa.add_argument("--out", default="graficos")
     args = pa.parse_args()
 
     util.RUNS_PER_SIZE = args.runs
-    os.makedirs(args.out, exist_ok=True)
+    out_dir = Path(args.out); out_dir.mkdir(exist_ok=True)
 
-    # ---------- descubrir archivos -----------------------------------
-    files = {}
-    for fname in os.listdir(args.sets):
-        info = parse_name(fname)
-        if info:
-            files[os.path.join(args.sets, fname)] = info
-    if not files:
-        raise SystemExit("No se encontraron archivos .txt válidos.")
+    # ─── descubrir instancias ───────────────────────────────────────
+    instancias = [
+        (f, meta(f.name))
+        for f in Path(args.sets).iterdir()
+        if meta(f.name)
+    ]
+    if not instancias:
+        raise SystemExit("No se encontraron archivos válidos.")
 
-    # ================= bucle de algoritmos ============================
-    for alg_name, alg_fn in ALGORITHMS:
-        print(f"\nAjustando {alg_name} …")
-        datos = defaultdict(lambda: defaultdict(list))
+    # ────────────────────────────────────────────────────────────────
+    for name, solver, ajustar in ALGORITHMS:
+        print(f"\nTesteando  {name}")
+        # tiempos[(k,pin,pout)][n] -> list[float]
+        tiempos: Dict[Tuple[int,float,float], Dict[int, list[float]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
 
-        for path, info in files.items():
-            edges = read_edges(path)
-            t = medir_archivo(alg_fn, edges, info["n"], args.k)
-            key = (info["k"], info["p_in"], info["p_out"])
-            datos[key][info["n"]].append(t)
+        # medición ---------------------------------------------------
+        for path, m in instancias:
+            grafo = leer_grafo(path)
+            key = (m["k"], m["pin"], m["pout"])
+            for _ in range(args.runs):
+                t = time_algorithm(
+                        solver,
+                        sizes=[m["n"]],
+                        get_args=lambda _: [grafo, m["k"]]
+                    )[m["n"]]
+                tiempos[key][m["n"]].append(t)
 
-        # --------- promedio global por n -----------------------------
-        por_n = defaultdict(list)
-        for tabla in datos.values():
-            for n, lst in tabla.items():
-                por_n[n] += lst
-        xs_g = np.array(sorted(por_n))
-        ys_g = np.array([np.mean(por_n[n]) for n in xs_g])
+        # gráfico ----------------------------------------------------
+        fig, ax = plt.subplots(figsize=(8, 5))
 
-        # --------- ajuste -------------------------------------------
-        fit_fn, α, β, γ, rss = ajustar_abc(xs_g, ys_g)
-        print(f"   α = {α:.3f}   β = {β:.3f}   γ = {γ:.3f}   RSS = {rss:.3e}")
+        for (k_val, pin, pout), datos in sorted(tiempos.items()):
+            ns = np.array(sorted(datos))
+            ts = np.array([np.mean(datos[n]) for n in ns])
 
-        # --------- gráfico ------------------------------------------
-        fig, ax = plt.subplots(figsize=(9, 6))
+            if ajustar is ajuste_exponencial:
+                fit, ley = ajustar(ns, ts, k_val)
+            else:
+                fit, ley = ajustar(ns, ts)
 
-        for key, tabla in datos.items():
-            xs = sorted(tabla)
-            medias = np.array([np.mean(tabla[n]) for n in xs])
-            desv   = np.array([np.std(tabla[n])  for n in xs])
-            label  = f"k={key[0]} pin={key[1]} pout={key[2]}"
-            ax.plot(xs, medias, lw=.9, label=label)
-            ax.fill_between(xs, medias-desv, medias+desv, alpha=.15)
+            label_curve = f"k={k_val} pin={pin} pout={pout}"
+            ax.plot(ns, ts, marker="o", lw=.9, label=label_curve)
+            xfit = np.linspace(ns[0], ns[-1], 400)
+            ax.plot(xfit, fit(xfit), "--", lw=2, color=ax.lines[-1].get_color(),
+                    label=f"ajuste {ley}")
 
-        ax.plot(xs_g, ys_g, lw=3, color="black", label="Promedio global")
-
-        if len(xs_g) >= 2:
-            xfit = np.linspace(xs_g[0], xs_g[-1], 400)
-            ecuacion = (
-                f"exp({α:.2f}·n + {β:.1f}·ln n + {γ:.1f})"
-            )
-            ax.plot(xfit, fit_fn(xfit), "k--", lw=2, label=f"ajuste {ecuacion}")
-
-        ax.set_title(alg_name)
-        ax.set_xlabel("n (nodos)")
-        ax.set_ylabel("Tiempo promedio (s)")
-        ax.set_yscale("log")
-        ax.grid(True, ls="--", alpha=.3)
-        ax.legend(fontsize=7, ncols=2)
+        ax.set(title=name,
+               xlabel="n (nodos)", ylabel="Tiempo (s)", yscale="log")
+        ax.grid(ls="--", alpha=.3)
+        ax.legend(fontsize=7, ncol=2)
         fig.tight_layout()
-        fig.savefig(os.path.join(args.out, f"{alg_name}.png"), dpi=150)
+        fig.savefig(out_dir / f"{name.replace(' ','_')}.png", dpi=150)
+        plt.close(fig)
+        print("Gráfico creado")
 
-    print("\nGráficos guardados en", args.out)
-    plt.show()
+    print("\nGráficos disponibles en", out_dir)
 
 if __name__ == "__main__":
     main()
