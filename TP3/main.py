@@ -1,8 +1,8 @@
 from parser import leer_grafo
 from tp3_backtracking import clustering_diametro_min
 
-archivo = "archivos_prueba/45_3.txt"
-k = 7  # o el valor que quieras probar
+archivo = "archivos_prueba/10_3.txt"
+k = 5  # o el valor que quieras probar
 
 grafo = leer_grafo(archivo)
 clusters, diametro = clustering_diametro_min(grafo, k)
