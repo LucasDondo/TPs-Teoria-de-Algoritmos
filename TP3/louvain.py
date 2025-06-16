@@ -1,3 +1,4 @@
+from decimal import Decimal
 from grafo import Grafo
 from utils import get_modularity, get_g_weight
 
@@ -13,15 +14,17 @@ def move_v(v, w, clusters, cluster_of):
 
 
 def get_cluster_mod(g: Grafo, cluster):
-    sum_in, sum_tot = 0, 0
+    sum_in, sum_tot = Decimal(0), Decimal(0)
     for v in cluster:
         for w in g.adyacentes(v):
             if w in cluster:
-                sum_in += g.peso_arista(v, w)
-            sum_tot += g.peso_arista(v, w)
+                sum_in += Decimal(g.peso_arista(v, w))
+            sum_tot += Decimal(g.peso_arista(v, w))
 
-    m = get_g_weight(g)
-    return sum_in / (2 * m) - (sum_tot / (2 * m)) ** 2
+    m = Decimal(get_g_weight(g))
+    return Decimal(
+        sum_in / (Decimal(2) * m) - (sum_tot / (Decimal(2) * m)) ** Decimal(2)
+    )
 
 
 def revert(v, og_v_cluster, clusters, cluster_of):
@@ -34,8 +37,9 @@ def revert(v, og_v_cluster, clusters, cluster_of):
 
 
 def get_mod_delta(g, init_v_cluster_mod, init_w_cluster_mod, v_cluster, w_cluster):
-    return (get_cluster_mod(g, v_cluster) + get_cluster_mod(g, w_cluster)) - (
-        init_v_cluster_mod + init_w_cluster_mod
+    return Decimal(
+        (get_cluster_mod(g, v_cluster) + get_cluster_mod(g, w_cluster))
+        - (init_v_cluster_mod + init_w_cluster_mod)
     )
 
 
