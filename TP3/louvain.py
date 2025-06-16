@@ -1,5 +1,5 @@
 from grafo import Grafo
-from utils import get_modularity
+from utils import get_modularity, get_g_weight
 
 
 # Move `v` to `w`'s cluster.
@@ -12,6 +12,18 @@ def move_v(v, w, clusters, cluster_of):
     cluster_of[w].add(v)
 
 
+def get_cluster_mod(g: Grafo, cluster):
+    sum_in, sum_tot = 0, 0
+    for v in cluster:
+        for w in g.adyacentes(v):
+            if w in cluster:
+                sum_in += g.peso_arista(v, w)
+            sum_tot += g.peso_arista(v, w)
+
+    m = get_g_weight(g)
+    return sum_in / (2 * m) - (sum_tot / (2 * m)) ** 2
+
+
 def revert(v, og_v_cluster, clusters, cluster_of):
     cluster_of[v].remove(v)
     if not og_v_cluster:
@@ -21,23 +33,36 @@ def revert(v, og_v_cluster, clusters, cluster_of):
     cluster_of[v].add(v)
 
 
+def get_mod_delta(g, init_v_cluster_mod, init_w_cluster_mod, v_cluster, w_cluster):
+    return (get_cluster_mod(g, v_cluster) + get_cluster_mod(g, w_cluster)) - (
+        init_v_cluster_mod + init_w_cluster_mod
+    )
+
+
 def improve_v(g: Grafo, v, clusters, cluster_of):
-    best_mod, best_cluster_is_of = get_modularity(g, clusters), v
-    og_v_cluster = cluster_of[v]
+    best_delta, best_cluster_is_of = 0, v
+    init_v_cluster, init_v_cluster_mod = cluster_of[v], get_cluster_mod(
+        g, cluster_of[v]
+    )
+
     checked_clusters = [cluster_of[v]]  # Can I check this in a more efficient way?
     for w in g.adyacentes(v):
         if cluster_of[w] in checked_clusters:
             continue
         checked_clusters.append(cluster_of[w])
 
+        init_w_cluster_mod = get_cluster_mod(g, cluster_of[w])
         move_v(v, w, clusters, cluster_of)
-        alt_mod = get_modularity(g, clusters)
-        if best_mod < alt_mod:
-            best_mod = alt_mod
+
+        delta = get_mod_delta(
+            g, init_v_cluster_mod, init_w_cluster_mod, init_v_cluster, cluster_of[w]
+        )
+        if best_delta < delta:
+            best_delta = delta
             best_cluster_is_of = w
 
     if best_cluster_is_of == v:
-        revert(v, og_v_cluster, clusters, cluster_of)
+        revert(v, init_v_cluster, clusters, cluster_of)
         return False
     move_v(v, best_cluster_is_of, clusters, cluster_of)
     return True
@@ -137,4 +162,5 @@ def louvain(g: Grafo, k):
             g = get_aggregated_g(g, clusters, cluster_of)
             clusters, cluster_of = get_singleton_clusters(g)
 
+    print(get_modularity(g, clusters))
     return flatten(clusters)
