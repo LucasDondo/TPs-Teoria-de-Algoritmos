@@ -1,6 +1,6 @@
 from decimal import Decimal
 from grafo import Grafo
-from utils import get_modularity, get_g_weight
+from utils import get_g_weight
 
 
 # Move `v` to `w`'s cluster.
@@ -118,10 +118,11 @@ def get_cluster_weight(g, cluster):
 def get_aggregated_g(g: Grafo, clusters, cluster_of):
     new_g = Grafo()
     for cluster in clusters:
-        new_g.agregar_vertice(frozenset(cluster))
-        new_g.agregar_arista(
-            frozenset(cluster), frozenset(cluster), get_cluster_weight(g, cluster)
-        )
+        if cluster:
+            new_g.agregar_vertice(frozenset(cluster))
+            new_g.agregar_arista(
+                frozenset(cluster), frozenset(cluster), get_cluster_weight(g, cluster)
+            )
 
     visited = set()
     for v in g:

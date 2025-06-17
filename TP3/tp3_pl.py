@@ -1,7 +1,7 @@
 import pulp
 from collections import deque
 import sys
-from parser import leer_grafo
+from utils import leer_grafo
 
 
 def bfs_distancias(grafo, origen):
@@ -72,6 +72,7 @@ def clustering_diametro_maximo_pl(grafo, k):
     diametro_max = pulp.value(y)
     return clusters, diametro_max
 
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Uso: python tp3_pl.py <archivo_grafo> <k>")
@@ -81,7 +82,7 @@ if __name__ == "__main__":
     k = int(sys.argv[2])
 
     grafo = leer_grafo(archivo_grafo)
-    clusters, diametro = clustering_diametro_maximo_pulp(grafo, k)
+    clusters, diametro = clustering_diametro_maximo_pl(grafo, k)
 
     print(f"Clusters encontrados (k={k}):")
     for i, cluster in enumerate(clusters):
