@@ -1,6 +1,6 @@
 from collections import deque
 import sys
-from parser import leer_grafo
+from utils import leer_grafo
 
 def clustering_diametro_min(grafo, k):
     vertices = grafo.obtener_vertices()
