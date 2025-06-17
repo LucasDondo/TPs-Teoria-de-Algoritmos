@@ -22,9 +22,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 
-import util
-from util import time_algorithm
-from parser import leer_grafo
+import complexity_util
+from complexity_util import time_algorithm
+from utils import leer_grafo
 
 # ─────────────────────────── modelos de ajuste ───────────────────────────────
 def ajuste_k_exp(n: np.ndarray, t: np.ndarray, k: int):
@@ -48,7 +48,7 @@ def ajuste_n_log_n(n: np.ndarray, t: np.ndarray):
 # ────────────────────────── carga de algoritmos ──────────────────────────────
 from tp3_fuerza_bruta import clustering_diametro_min_fuerza_bruta as alg_fb
 from tp3_pl           import clustering_diametro_maximo_pulp      as alg_pl
-#from louvain          import louvain                              as alg_louvain
+#from tp3_louvain      import louvain                              as alg_louvain
 
 ALGORITHMS = [
     ("Backtracking",        alg_fb, ajuste_k_exp),
@@ -84,7 +84,7 @@ def main():
                     help="Directorio de salida para PNG (default graficos)")
     args = pa.parse_args()
 
-    util.RUNS_PER_SIZE = args.runs
+    complexity_util.RUNS_PER_SIZE = args.runs
     out_dir = Path(args.out); out_dir.mkdir(exist_ok=True, parents=True)
 
     instancias = [(f, meta(f.name)) for f in Path(args.sets).iterdir()
