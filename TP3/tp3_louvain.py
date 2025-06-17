@@ -166,5 +166,4 @@ def louvain(g: Grafo, k):
             g = get_aggregated_g(g, clusters, cluster_of)
             clusters, cluster_of = get_singleton_clusters(g)
 
-    print(get_modularity(g, clusters))
     return flatten(clusters)
