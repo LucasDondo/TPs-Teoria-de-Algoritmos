@@ -74,7 +74,6 @@ if __name__ == "__main__":
     k = int(sys.argv[2])
 
     grafo = leer_grafo(archivo_grafo)
-    print(grafo)
 
     clusters, diametro = clustering_diametro_min_fuerza_bruta(grafo, k)
 

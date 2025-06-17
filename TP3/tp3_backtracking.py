@@ -1,5 +1,6 @@
 from collections import deque
-
+import sys
+from parser import leer_grafo
 
 def clustering_diametro_min(grafo, k):
     vertices = grafo.obtener_vertices()
@@ -100,9 +101,6 @@ def distancia_maxima(cluster, dist):
     return max_dist
 
 if __name__ == "__main__":
-    import sys
-    from parser import leer_grafo
-
     if len(sys.argv) < 3:
         print("Uso: python tp3_backtracking.py <archivo_grafo> <k>")
         sys.exit(1)
@@ -111,7 +109,6 @@ if __name__ == "__main__":
     k = int(sys.argv[2])
 
     grafo = leer_grafo(archivo_grafo)
-    print(grafo)
     clusters, diametro = clustering_diametro_min(grafo, k)
 
     print(f"Clusters encontrados (k={k}):")

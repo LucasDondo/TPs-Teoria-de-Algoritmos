@@ -3,12 +3,12 @@ Generador de grafos en CSV basado en el modelo Planted Partition.
 
 Uso:
   python3 generate_sets.py \
-    -nodes 50,100 \
-    -clusters 1,4 \
-    -p-in 0.1,0.5 \
-    -p-out 0.1,0.05 \
-    -out ./sets \
-    -seed 42
+    --nodes 50,100 \
+    --clusters 1,4 \
+    --p-in 0.1,0.5 \
+    --p-out 0.1,0.05 \
+    --out ./sets \
+    --seed 42
 """
 
 import os
@@ -52,12 +52,12 @@ def parse_list(s, cast):
 
 def main():
     p = argparse.ArgumentParser(description="Generador de grafos usando modelo Planted Partition")
-    p.add_argument('-nodes',     required=True,  help='Lista de n separados por comas')
-    p.add_argument('-clusters',  default='1',    help='Lista de k separados por comas (default=1)')
-    p.add_argument('-p-in',      required=True,  help='Lista de p_in separados por comas')
-    p.add_argument('-p-out',     required=False, help='Lista de p_out separados por comas (default=p_in)')
-    p.add_argument('-out',       required=True,  help='Directorio destino')
-    p.add_argument('-seed', type=int, default=0, help='Semilla base para reproducibilidad')
+    p.add_argument('--nodes',     required=True,  help='Lista de n separados por comas')
+    p.add_argument('--clusters',  default='1',    help='Lista de k separados por comas (default=1)')
+    p.add_argument('--p-in',      required=True,  help='Lista de p_in separados por comas')
+    p.add_argument('--p-out',     required=False, help='Lista de p_out separados por comas (default=p_in)')
+    p.add_argument('--out',       required=True,  help='Directorio destino')
+    p.add_argument('--seed', type=int, default=0, help='Semilla base para reproducibilidad')
     args = p.parse_args()
 
     ns      = parse_list(args.nodes, int)
