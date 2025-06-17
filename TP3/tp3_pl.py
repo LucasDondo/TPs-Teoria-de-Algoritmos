@@ -26,7 +26,7 @@ def calcular_todas_las_distancias(grafo):
     return distancias
 
 
-def clustering_diametro_maximo_pulp(grafo, k):
+def clustering_diametro_maximo_pl(grafo, k):
     vertices = grafo.obtener_vertices()
     n = len(vertices)
     distancias = calcular_todas_las_distancias(grafo)

@@ -15,17 +15,15 @@ def clustering_diametro_min(grafo, k):
     diam_mejor = max(distancia_maxima(cluster, dist) for cluster in mejor)
 
     mejor, diametro = clustering_bt(
-        grafo, vertices, 0, k, mejor, [[] for _ in range(k)], 0, 0, diam_mejor, dist
+        grafo, vertices, 0, k, mejor, [[] for _ in range(k)], 0, diam_mejor, dist
     )
     return mejor, diametro
 
 
 def clustering_bt(
-    grafo, vertices, i, k, mejor, parcial, usados, diam_parcial, diam_mejor, dist
+    grafo, vertices, i, k, mejor, parcial, diam_parcial, diam_mejor, dist
 ):
     if i == len(vertices):
-        if usados < k or hay_cluster_vacio(parcial):
-            return mejor, diam_mejor
         if diam_parcial < diam_mejor:
             return [c.copy() for c in parcial], diam_parcial
         return mejor, diam_mejor
@@ -34,11 +32,12 @@ def clustering_bt(
         return mejor, diam_mejor
 
     v = vertices[i]
-    posibles_clusters = [i] if i < k else range(min(usados + 1, k))
+    posibles_clusters = (
+        [i] if i < k else range(k)
+    )  # Permitimos asignar a cualquier cluster
 
     for j in posibles_clusters:
         parcial[j].append(v)
-        nuevo_usados = usados if j < usados else usados + 1
         diam_j = distancia_maxima(parcial[j], dist)
         nuevo_diam_parcial = max(diam_parcial, diam_j)
 
@@ -50,7 +49,6 @@ def clustering_bt(
                 k,
                 mejor,
                 parcial,
-                nuevo_usados,
                 nuevo_diam_parcial,
                 diam_mejor,
                 dist,
@@ -60,11 +58,8 @@ def clustering_bt(
                 diam_mejor = diam_candidato
 
         parcial[j].pop()
+
     return mejor, diam_mejor
-
-
-def hay_cluster_vacio(clusters):
-    return any(len(c) == 0 for c in clusters)
 
 
 def bfs_grafo(grafo, origen):
@@ -99,6 +94,7 @@ def distancia_maxima(cluster, dist):
                 return float("inf")
             max_dist = max(max_dist, dist[v][w])
     return max_dist
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:

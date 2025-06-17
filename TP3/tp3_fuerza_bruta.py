@@ -1,7 +1,7 @@
 from collections import deque
 from itertools import product
 import sys
-from parser import leer_grafo
+from utils import leer_grafo
 
 
 def bfs_grafo(grafo, origen):

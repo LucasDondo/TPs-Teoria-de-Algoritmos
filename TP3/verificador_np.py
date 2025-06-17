@@ -19,7 +19,7 @@ def verificador_clustering_bajo_diam(grafo: Grafo, k, C, clusters_solucion):
         return False
 
     for cluster in clusters_solucion:
-        if distancia_maxima(cluster) > C:
+        if distancia_maxima(cluster, grafo) > C:
             return False
 
     return True
