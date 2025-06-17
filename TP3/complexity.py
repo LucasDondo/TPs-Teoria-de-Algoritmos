@@ -21,6 +21,7 @@ from typing import Dict
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib as mpl
+import math
 
 import complexity_util
 from complexity_util import time_algorithm
@@ -42,21 +43,33 @@ def ajuste_cubico(n: np.ndarray, t: np.ndarray):
     return (lambda x: C * x**3, f"{C:.2g}·n³")
 
 
-def ajuste_n_log_n(n: np.ndarray, t: np.ndarray):
-    """Ajuste T(n)=C·n·log(n)"""
-    lnC = float(np.mean(np.log(t) - np.log(n) - np.log(np.log(n))))
-    C = np.exp(lnC)
-    return (lambda x: C * x * np.log(x), f"{C:.2g}·n·log(n)")
+def ajuste_n_log_n(n, t, eps=1e-6):
+    n = np.asarray(n, dtype=float)
+    t = np.asarray(t, dtype=float)
+
+    # Máscara: tiempos medibles y n > 1  (para que ln ln n sea finito)
+    mask = (t > eps) & (n > 1.0)
+    if mask.sum() < 2:                # evita promediar 0 ó 1 punto
+        return (lambda x: np.full_like(x, np.nan, dtype=float),
+                "n/d")
+
+    lnC = np.mean(np.log(t[mask])
+                  - np.log(n[mask])
+                  - np.log(np.log(n[mask])))
+    C = math.exp(lnC)
+
+    return (lambda x, C=C: C * x * np.log(x),
+            f"{C:.3g}·n·log(n)")
 
 
 # ────────────────────────── carga de algoritmos ──────────────────────────────
-from tp3_fuerza_bruta import clustering_diametro_min_fuerza_bruta as alg_fb
-from tp3_pl import clustering_diametro_maximo_pl as alg_pl
+#from tp3_fuerza_bruta import clustering_diametro_min_fuerza_bruta as alg_fb
+#from tp3_pl import clustering_diametro_maximo_pl as alg_pl
 from tp3_louvain import louvain as alg_louvain
 
 ALGORITHMS = [
-    ("Backtracking", alg_fb, ajuste_k_exp),
-    ("Programación lineal", alg_pl, ajuste_cubico),
+#    ("Backtracking", alg_fb, ajuste_k_exp),
+#    ("Programación lineal", alg_pl, ajuste_cubico),
     ("Louvain", alg_louvain, ajuste_n_log_n),
 ]
 
