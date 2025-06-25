@@ -1,8 +1,17 @@
+import sys
 from decimal import Decimal
 from grafo import Grafo
-from utils import get_g_weight
-import sys
 from utils import leer_grafo
+
+
+def get_g_weight(g: Grafo):
+    weight, visited = 0, set()
+    for v in g:
+        for w in g.adyacentes(v):
+            if w in visited:
+                continue
+            weight += g.peso_arista(v, w)
+    return weight
 
 
 # Move `v` to `w`'s cluster.
